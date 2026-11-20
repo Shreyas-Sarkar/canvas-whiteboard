@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.neon
+.impeccable/hook.cache.json
+.impeccable/review/
+.agents/
