@@ -1,0 +1,156 @@
+---
+name: Canvas
+description: A quiet whiteboard workspace with expressive, handwritten boards.
+colors:
+  primary: "#276d4c"
+  primary-hover: "#205b3f"
+  focus: "#4a8869"
+  ink: "#252e29"
+  muted: "#536258"
+  paper: "#ffffff"
+  workspace: "#f8f9fa"
+  control-line: "#dfe4df"
+  canvas-dots: "#dce4dd"
+  preview: "#f4f8f4"
+  board-ink: "#303c36"
+  sticky: "#fff0b8"
+  discover: "#e2ecff"
+  discover-ink: "#3e67a7"
+  try: "#fff0c9"
+  try-ink: "#9b6615"
+  create: "#e7e0fa"
+  create-ink: "#76539c"
+  return: "#ddefdf"
+  return-ink: "#39764f"
+  error: "#8b332c"
+typography:
+  display:
+    fontFamily: "Caveat, cursive"
+    fontSize: "47px"
+    fontWeight: 700
+  headline:
+    fontFamily: '"DM Sans", sans-serif'
+    fontSize: "29px"
+    fontWeight: 700
+    letterSpacing: "-0.04em"
+  body:
+    fontFamily: '"DM Sans", sans-serif'
+    fontSize: "15px"
+    fontWeight: 400
+  label:
+    fontFamily: '"DM Sans", sans-serif'
+    fontSize: "14px"
+    fontWeight: 600
+  note:
+    fontFamily: "Caveat, cursive"
+    fontSize: "22px"
+    fontWeight: 500
+rounded:
+  field: "6px"
+  control: "8px"
+  card: "10px"
+  floating: "12px"
+  form: "14px"
+  pill: "20px"
+spacing:
+  label-gap: "6px"
+  control-gap: "7px"
+  card-gap: "16px"
+  panel-inset: "24px"
+  dot-grid: "20px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.paper}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "9px 16px"
+  button-primary-hover:
+    backgroundColor: "{colors.primary-hover}"
+  button-secondary:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "8px 12px"
+  field:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.field}"
+    padding: "9px"
+  header:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    height: "60px"
+    padding: "0 26px"
+  mode-chip:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.muted}"
+    rounded: "{rounded.control}"
+    padding: "4px 7px"
+  board-card:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+  tool-rail:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.floating}"
+    padding: "5px"
+  sticky-note:
+    backgroundColor: "{colors.sticky}"
+    textColor: "{colors.ink}"
+    typography: "{typography.note}"
+    width: "164px"
+    height: "112px"
+---
+
+# Design System for Canvas
+
+## Overview
+
+**Creative North Star: "The shared sketchbook"**
+
+White surfaces and forest-green controls frame a large, dotted drawing area. Handwritten diagrams carry the color and personality. The board library uses SVG previews of saved content so teammates can recognize their work at a glance.
+
+**Key Characteristics:**
+
+- White controls with green for primary actions and the active tool.
+- Handwritten SVG artwork with named pastel stages, arrows, and notes.
+- A focused opening view on phones, with pan and Fit available throughout.
+
+## Colors
+
+Green identifies forward actions and the active tool. Light dots and fine neutral borders mark the canvas and controls. Dark ink anchors interface text and handwritten content. Blue, amber, lavender, and green pair light tints with stronger ink to group the four sample stages. The stage names and arrows also convey sequence. Warm yellow marks editable sticky notes.
+
+## Typography
+
+DM Sans gives navigation, forms, statuses, and board metadata a consistent reading rhythm. Caveat belongs to the board artifact. Its sample title is 47 SVG units at weight 700 and the editable note text is 22px before canvas scaling. Dashboard and authentication headings use 29px DM Sans with tight tracking. Control labels use weight 600.
+
+## Layout
+
+The editor fills the viewport with a 60px header and a flexible SVG surface. The tool rail sits at the upper left, zoom controls at the lower right, and the dot pattern repeats every 20px. The board library has a 1180px maximum width and an auto-fitting grid with 230px minimum columns, 16px gaps, and 145px-tall previews. Authentication forms cap at 390px.
+
+At 650px and below, the header is 54px high, the editor keeps the brand mark, and the sample's View only indicator sits below the header. The sample opens on its title and first stage at a readable scale. Drag or pinch to explore and use Fit to see the whole board. Private boards open in view-only mode at this width.
+
+## Elevation & Depth
+
+Cards and forms use borders to define edges. A low shadow lifts floating editor controls and note forms above the canvas. Sticky notes use a slight offset silhouette and sample notes alternate a subtle rotation to suggest paper on the board.
+
+## Shapes
+
+Use 6px field corners, 8px utility controls, 10px board cards, and 12px floating controls. Primary actions use a 20px radius. The sample stage cards have rounded corners and a colored header. Sticky notes keep straight paper edges.
+
+## Components
+
+- **Buttons.** Use a green pill for the route's primary action. Use outlined white buttons for utility actions. Keyboard focus uses a 3px green outline with a 2px offset.
+- **Navigation and status.** Pair the Canvas pen mark with the wordmark or back action as appropriate. Attach the eye icon to the sample's View only label.
+- **Fields.** Place visible labels above bordered email, password, and note fields. Keep note editing in a centered canvas form and show save feedback in the editor.
+- **Board cards.** Render the saved elements, background pattern, and board image above the title, item count, and update date.
+- **Canvas tools.** Group drawing tools in a slim white rail. Fill the active tool in green and expose its pressed state. The lower properties strip shows colors, stroke style, or typography for the active tool or selection. Keep background patterns and undo/redo in the header. The zoom cluster shows the current percentage and fits the board.
+- **Selection.** Use a green outline and white resize and rotate handles. Scale the handles inversely with zoom so they remain easy to grab.
+
+## Do's and Don'ts
+
+- Do keep the artwork legible in the initial phone viewport.
+- Do reuse the board's artwork in its dashboard preview.
+- Don't apply handwriting to app controls or navigation.
+- Don't rely on stage color alone to convey the order of the diagram.

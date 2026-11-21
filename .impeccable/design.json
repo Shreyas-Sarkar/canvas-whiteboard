@@ -1,0 +1,443 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T08:22:45Z",
+  "title": "Design System for Canvas",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Forest green",
+        "canonical": "#276d4c",
+        "tonalRamp": [
+          "oklch(15% 0.0886 159.7)",
+          "oklch(26% 0.0886 159.7)",
+          "oklch(38% 0.0886 159.7)",
+          "oklch(49% 0.0886 159.7)",
+          "oklch(61% 0.0886 159.7)",
+          "oklch(72% 0.0886 159.7)",
+          "oklch(84% 0.0886 159.7)",
+          "oklch(95% 0.0886 159.7)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Deep forest",
+        "canonical": "#205b3f",
+        "tonalRamp": [
+          "oklch(15% 0.0774 159.6)",
+          "oklch(26% 0.0774 159.6)",
+          "oklch(38% 0.0774 159.6)",
+          "oklch(49% 0.0774 159.6)",
+          "oklch(61% 0.0774 159.6)",
+          "oklch(72% 0.0774 159.6)",
+          "oklch(84% 0.0774 159.6)",
+          "oklch(95% 0.0774 159.6)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Leaf green",
+        "canonical": "#4a8869",
+        "tonalRamp": [
+          "oklch(15% 0.0811 160.6)",
+          "oklch(26% 0.0811 160.6)",
+          "oklch(38% 0.0811 160.6)",
+          "oklch(49% 0.0811 160.6)",
+          "oklch(61% 0.0811 160.6)",
+          "oklch(72% 0.0811 160.6)",
+          "oklch(84% 0.0811 160.6)",
+          "oklch(95% 0.0811 160.6)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Interface ink",
+        "canonical": "#252e29",
+        "tonalRamp": [
+          "oklch(15% 0.0154 161.0)",
+          "oklch(26% 0.0154 161.0)",
+          "oklch(38% 0.0154 161.0)",
+          "oklch(49% 0.0154 161.0)",
+          "oklch(61% 0.0154 161.0)",
+          "oklch(72% 0.0154 161.0)",
+          "oklch(84% 0.0154 161.0)",
+          "oklch(95% 0.0154 161.0)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted green gray",
+        "canonical": "#536258",
+        "tonalRamp": [
+          "oklch(15% 0.0243 156.2)",
+          "oklch(26% 0.0243 156.2)",
+          "oklch(38% 0.0243 156.2)",
+          "oklch(49% 0.0243 156.2)",
+          "oklch(61% 0.0243 156.2)",
+          "oklch(72% 0.0243 156.2)",
+          "oklch(84% 0.0243 156.2)",
+          "oklch(95% 0.0243 156.2)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "White paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "workspace": {
+        "role": "neutral",
+        "displayName": "Workspace gray",
+        "canonical": "#f8f9fa",
+        "tonalRamp": [
+          "oklch(15% 0.0017 247.8)",
+          "oklch(26% 0.0017 247.8)",
+          "oklch(38% 0.0017 247.8)",
+          "oklch(49% 0.0017 247.8)",
+          "oklch(61% 0.0017 247.8)",
+          "oklch(72% 0.0017 247.8)",
+          "oklch(84% 0.0017 247.8)",
+          "oklch(95% 0.0017 247.8)"
+        ]
+      },
+      "control-line": {
+        "role": "neutral",
+        "displayName": "Fine control border",
+        "canonical": "#dfe4df",
+        "tonalRamp": [
+          "oklch(15% 0.0086 145.5)",
+          "oklch(26% 0.0086 145.5)",
+          "oklch(38% 0.0086 145.5)",
+          "oklch(49% 0.0086 145.5)",
+          "oklch(61% 0.0086 145.5)",
+          "oklch(72% 0.0086 145.5)",
+          "oklch(84% 0.0086 145.5)",
+          "oklch(95% 0.0086 145.5)"
+        ]
+      },
+      "canvas-dots": {
+        "role": "neutral",
+        "displayName": "Canvas dots",
+        "canonical": "#dce4dd",
+        "tonalRamp": [
+          "oklch(15% 0.0127 149.2)",
+          "oklch(26% 0.0127 149.2)",
+          "oklch(38% 0.0127 149.2)",
+          "oklch(49% 0.0127 149.2)",
+          "oklch(61% 0.0127 149.2)",
+          "oklch(72% 0.0127 149.2)",
+          "oklch(84% 0.0127 149.2)",
+          "oklch(95% 0.0127 149.2)"
+        ]
+      },
+      "preview": {
+        "role": "neutral",
+        "displayName": "Preview paper",
+        "canonical": "#f4f8f4",
+        "tonalRamp": [
+          "oklch(15% 0.0068 145.5)",
+          "oklch(26% 0.0068 145.5)",
+          "oklch(38% 0.0068 145.5)",
+          "oklch(49% 0.0068 145.5)",
+          "oklch(61% 0.0068 145.5)",
+          "oklch(72% 0.0068 145.5)",
+          "oklch(84% 0.0068 145.5)",
+          "oklch(95% 0.0068 145.5)"
+        ]
+      },
+      "board-ink": {
+        "role": "neutral",
+        "displayName": "Handwritten ink",
+        "canonical": "#303c36",
+        "tonalRamp": [
+          "oklch(15% 0.0190 163.6)",
+          "oklch(26% 0.0190 163.6)",
+          "oklch(38% 0.0190 163.6)",
+          "oklch(49% 0.0190 163.6)",
+          "oklch(61% 0.0190 163.6)",
+          "oklch(72% 0.0190 163.6)",
+          "oklch(84% 0.0190 163.6)",
+          "oklch(95% 0.0190 163.6)"
+        ]
+      },
+      "sticky": {
+        "role": "secondary",
+        "displayName": "Sticky note yellow",
+        "canonical": "#fff0b8",
+        "tonalRamp": [
+          "oklch(15% 0.0734 94.9)",
+          "oklch(26% 0.0734 94.9)",
+          "oklch(38% 0.0734 94.9)",
+          "oklch(49% 0.0734 94.9)",
+          "oklch(61% 0.0734 94.9)",
+          "oklch(72% 0.0734 94.9)",
+          "oklch(84% 0.0734 94.9)",
+          "oklch(95% 0.0734 94.9)"
+        ]
+      },
+      "discover": {
+        "role": "secondary",
+        "displayName": "Discover blue",
+        "canonical": "#e2ecff",
+        "tonalRamp": [
+          "oklch(15% 0.0279 263.4)",
+          "oklch(26% 0.0279 263.4)",
+          "oklch(38% 0.0279 263.4)",
+          "oklch(49% 0.0279 263.4)",
+          "oklch(61% 0.0279 263.4)",
+          "oklch(72% 0.0279 263.4)",
+          "oklch(84% 0.0279 263.4)",
+          "oklch(95% 0.0279 263.4)"
+        ]
+      },
+      "discover-ink": {
+        "role": "secondary",
+        "displayName": "Discover blue ink",
+        "canonical": "#3e67a7",
+        "tonalRamp": [
+          "oklch(15% 0.1120 259.0)",
+          "oklch(26% 0.1120 259.0)",
+          "oklch(38% 0.1120 259.0)",
+          "oklch(49% 0.1120 259.0)",
+          "oklch(61% 0.1120 259.0)",
+          "oklch(72% 0.1120 259.0)",
+          "oklch(84% 0.1120 259.0)",
+          "oklch(95% 0.1120 259.0)"
+        ]
+      },
+      "try": {
+        "role": "secondary",
+        "displayName": "Try amber",
+        "canonical": "#fff0c9",
+        "tonalRamp": [
+          "oklch(15% 0.0531 89.5)",
+          "oklch(26% 0.0531 89.5)",
+          "oklch(38% 0.0531 89.5)",
+          "oklch(49% 0.0531 89.5)",
+          "oklch(61% 0.0531 89.5)",
+          "oklch(72% 0.0531 89.5)",
+          "oklch(84% 0.0531 89.5)",
+          "oklch(95% 0.0531 89.5)"
+        ]
+      },
+      "try-ink": {
+        "role": "secondary",
+        "displayName": "Try amber ink",
+        "canonical": "#9b6615",
+        "tonalRamp": [
+          "oklch(15% 0.1118 71.3)",
+          "oklch(26% 0.1118 71.3)",
+          "oklch(38% 0.1118 71.3)",
+          "oklch(49% 0.1118 71.3)",
+          "oklch(61% 0.1118 71.3)",
+          "oklch(72% 0.1118 71.3)",
+          "oklch(84% 0.1118 71.3)",
+          "oklch(95% 0.1118 71.3)"
+        ]
+      },
+      "create": {
+        "role": "secondary",
+        "displayName": "Create lavender",
+        "canonical": "#e7e0fa",
+        "tonalRamp": [
+          "oklch(15% 0.0357 298.0)",
+          "oklch(26% 0.0357 298.0)",
+          "oklch(38% 0.0357 298.0)",
+          "oklch(49% 0.0357 298.0)",
+          "oklch(61% 0.0357 298.0)",
+          "oklch(72% 0.0357 298.0)",
+          "oklch(84% 0.0357 298.0)",
+          "oklch(95% 0.0357 298.0)"
+        ]
+      },
+      "create-ink": {
+        "role": "secondary",
+        "displayName": "Create violet ink",
+        "canonical": "#76539c",
+        "tonalRamp": [
+          "oklch(15% 0.1173 304.7)",
+          "oklch(26% 0.1173 304.7)",
+          "oklch(38% 0.1173 304.7)",
+          "oklch(49% 0.1173 304.7)",
+          "oklch(61% 0.1173 304.7)",
+          "oklch(72% 0.1173 304.7)",
+          "oklch(84% 0.1173 304.7)",
+          "oklch(95% 0.1173 304.7)"
+        ]
+      },
+      "return": {
+        "role": "secondary",
+        "displayName": "Return pale green",
+        "canonical": "#ddefdf",
+        "tonalRamp": [
+          "oklch(15% 0.0286 148.6)",
+          "oklch(26% 0.0286 148.6)",
+          "oklch(38% 0.0286 148.6)",
+          "oklch(49% 0.0286 148.6)",
+          "oklch(61% 0.0286 148.6)",
+          "oklch(72% 0.0286 148.6)",
+          "oklch(84% 0.0286 148.6)",
+          "oklch(95% 0.0286 148.6)"
+        ]
+      },
+      "return-ink": {
+        "role": "secondary",
+        "displayName": "Return green ink",
+        "canonical": "#39764f",
+        "tonalRamp": [
+          "oklch(15% 0.0892 153.8)",
+          "oklch(26% 0.0892 153.8)",
+          "oklch(38% 0.0892 153.8)",
+          "oklch(49% 0.0892 153.8)",
+          "oklch(61% 0.0892 153.8)",
+          "oklch(72% 0.0892 153.8)",
+          "oklch(84% 0.0892 153.8)",
+          "oklch(95% 0.0892 153.8)"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Error red",
+        "canonical": "#8b332c",
+        "tonalRamp": [
+          "oklch(15% 0.1216 27.6)",
+          "oklch(26% 0.1216 27.6)",
+          "oklch(38% 0.1216 27.6)",
+          "oklch(49% 0.1216 27.6)",
+          "oklch(61% 0.1216 27.6)",
+          "oklch(72% 0.1216 27.6)",
+          "oklch(84% 0.1216 27.6)",
+          "oklch(95% 0.1216 27.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Board title",
+        "purpose": "Sample SVG artwork title."
+      },
+      "headline": {
+        "displayName": "Page headline",
+        "purpose": "Dashboard and authentication headings."
+      },
+      "body": {
+        "displayName": "Interface",
+        "purpose": "Controls, forms and navigation."
+      },
+      "label": {
+        "displayName": "Control label",
+        "purpose": "Field labels and primary actions."
+      },
+      "note": {
+        "displayName": "Handwritten note",
+        "purpose": "Editable board text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-control",
+        "value": "0 3px 12px #223c2a12",
+        "purpose": "Tool rail, zoom group, note form and editor feedback."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "650px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A green pill for the route's main action.",
+      "html": "<button type=\"button\" class=\"ds-primary\">Create your board</button>",
+      "css": ".ds-primary{display:inline-flex;align-items:center;gap:7px;background:#276d4c;color:#fff;border:1px solid transparent;border-radius:20px;padding:9px 16px;font:600 14px \"DM Sans\",sans-serif;cursor:pointer}.ds-primary:hover{background:#205b3f}.ds-primary:focus-visible{outline:3px solid #4a8869;outline-offset:2px}.ds-primary:disabled{opacity:.55;cursor:wait}"
+    },
+    {
+      "name": "Utility action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "An outlined button for actions such as signing out.",
+      "html": "<button type=\"button\" class=\"ds-secondary\">Sign out</button>",
+      "css": ".ds-secondary{background:#fff;color:#252e29;border:1px solid #dfe4df;border-radius:8px;padding:8px 12px;font:15px \"DM Sans\",sans-serif;cursor:pointer}.ds-secondary:hover{color:#216443}.ds-secondary:focus-visible{outline:3px solid #4a8869;outline-offset:2px}.ds-secondary:disabled{opacity:.55;cursor:wait}"
+    },
+    {
+      "name": "Labeled field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A visible field label and fine border for forms.",
+      "html": "<label class=\"ds-label\">Email<input class=\"ds-field\" type=\"email\" autocomplete=\"username\"></label>",
+      "css": ".ds-label{display:grid;gap:6px;color:#252e29;font:600 14px \"DM Sans\",sans-serif}.ds-field{background:#fff;color:#252e29;border:1px solid #cbd4cd;border-radius:6px;padding:9px;font:15px \"DM Sans\",sans-serif}.ds-field:focus-visible{outline:3px solid #4a8869;outline-offset:2px}"
+    },
+    {
+      "name": "Canvas header",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "The white navigation bar gives the board a clear title and home link.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-brand\" href=\"/\" aria-label=\"Canvas home\"><svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z\"/></svg>Canvas</a><span class=\"ds-divider\" aria-hidden=\"true\"></span><strong>First-run onboarding</strong></header>",
+      "css": ".ds-header{height:60px;padding:0 26px;display:flex;align-items:center;gap:18px;background:#fff;border-bottom:1px solid #e2e7e2;color:#252e29;font:15px \"DM Sans\",sans-serif}.ds-header strong{font-size:14px}.ds-brand{display:inline-flex;align-items:center;gap:7px;color:inherit;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-.04em}.ds-brand svg{box-sizing:border-box;background:#28694a;color:#fff;border-radius:8px;padding:6px;width:32px;height:32px}.ds-divider{height:21px;border-left:1px solid #d8dfda}.ds-brand:hover{color:#216443}.ds-brand:focus-visible{outline:3px solid #4a8869;outline-offset:2px}@media(max-width:650px){.ds-header{height:54px;padding:0 12px;gap:9px}.ds-header strong{font-size:12px}.ds-brand{font-size:0;gap:0}.ds-divider{display:none}}"
+    },
+    {
+      "name": "View only indicator",
+      "kind": "chip",
+      "refersTo": "mode-chip",
+      "description": "The compact sample status on the phone canvas.",
+      "html": "<span class=\"ds-mode\"><svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.1 12.4a1 1 0 0 1 0-.8 10.75 10.75 0 0 1 19.8 0 1 1 0 0 1 0 .8 10.75 10.75 0 0 1-19.8 0Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>View only</span>",
+      "css": ".ds-mode{display:inline-flex;align-items:center;gap:4px;color:#536258;background:#fff;border:1px solid #e2e6e1;border-radius:8px;padding:4px 7px;font:11px \"DM Sans\",sans-serif}.ds-mode svg{width:13px;height:13px}"
+    },
+    {
+      "name": "Board preview card",
+      "kind": "card",
+      "refersTo": "board-card",
+      "description": "Saved content previews sit above a board title and metadata.",
+      "html": "<a class=\"ds-board-card\" href=\"#board\"><svg class=\"ds-preview\" viewBox=\"0 0 240 120\" aria-label=\"Board preview\"><rect x=\"78\" y=\"29\" width=\"86\" height=\"58\" fill=\"#fff0b8\"/><text x=\"86\" y=\"52\" fill=\"#252e29\" font-size=\"14\" font-family=\"Caveat,cursive\">First idea</text></svg><strong>First-run onboarding</strong><small>1 item · 12/1/2026</small></a>",
+      "css": ".ds-board-card{display:grid;gap:7px;max-width:370px;background:#fff;border:1px solid #e0e4e0;border-radius:10px;padding-bottom:12px;overflow:hidden;color:#252e29;text-decoration:none;font:15px \"DM Sans\",sans-serif}.ds-preview{width:100%;height:145px;background:#f4f8f4;border-bottom:1px solid #e2e8e3}.ds-board-card strong,.ds-board-card small{padding:0 12px}.ds-board-card small{color:#617167}.ds-board-card:hover{color:#216443}.ds-board-card:focus-visible{outline:3px solid #4a8869;outline-offset:2px}"
+    },
+    {
+      "name": "Sample tool rail",
+      "kind": "custom",
+      "refersTo": "tool-rail",
+      "description": "A floating group with Pan selected and Fit available.",
+      "html": "<aside class=\"ds-rail\" aria-label=\"Canvas tools\"><button type=\"button\" aria-pressed=\"true\" aria-label=\"Pan canvas\"><svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 11V7a2 2 0 0 0-4 0m0 3V5a2 2 0 0 0-4 0v5m0-.5a2 2 0 0 0-4 0V15m12-5a2 2 0 1 1 4 0v4a8 8 0 0 1-8 8h-2a6 6 0 0 1-4.24-1.76L3 15.5a2 2 0 0 1 3-2.5l2 2\"/></svg></button><button type=\"button\" aria-label=\"Fit board\"><svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7V6a2 2 0 0 1 2-2h1m10 0h1a2 2 0 0 1 2 2v1m0 10v1a2 2 0 0 1-2 2h-1M7 20H6a2 2 0 0 1-2-2v-1\"/></svg></button></aside>",
+      "css": ".ds-rail{display:inline-grid;padding:5px;gap:6px;border:1px solid #e2e6e1;border-radius:12px;background:#fff;box-shadow:0 3px 12px #223c2a12}.ds-rail button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;padding:7px;background:#fff;color:#252e29;cursor:pointer}.ds-rail button:hover{color:#216443}.ds-rail button[aria-pressed=true]{background:#276d4c;color:#fff}.ds-rail button[aria-pressed=true]:hover{background:#205b3f}.ds-rail button:focus-visible{outline:3px solid #4a8869;outline-offset:2px}"
+    },
+    {
+      "name": "Sticky note",
+      "kind": "custom",
+      "refersTo": "sticky-note",
+      "description": "Handwritten paper with a slight offset silhouette.",
+      "html": "<svg class=\"ds-sticky\" viewBox=\"0 0 167 116\" role=\"img\" aria-label=\"Sticky note\"><rect x=\"2\" y=\"3\" width=\"164\" height=\"112\" fill=\"#253724\" opacity=\".09\"/><rect width=\"164\" height=\"112\" fill=\"#fff0b8\"/><foreignObject x=\"11\" y=\"9\" width=\"142\" height=\"94\"><div class=\"ds-note\">Map the first idea</div></foreignObject></svg>",
+      "css": ".ds-sticky{display:block;width:167px;height:116px}.ds-note{font:500 22px Caveat,cursive;color:#252e29;overflow-wrap:anywhere;white-space:pre-wrap}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The shared sketchbook",
+    "overview": "White surfaces and forest-green controls frame a large, dotted drawing area. Handwritten diagrams carry the color and personality. The board library uses SVG previews of saved content so teammates can recognize their work at a glance.",
+    "keyCharacteristics": [
+      "White controls with green for primary actions and the active tool.",
+      "Handwritten SVG artwork with named pastel stages, arrows, and notes.",
+      "A focused opening view on phones, with pan and Fit available throughout."
+    ],
+    "rules": [],
+    "dos": [
+      "Do keep the artwork legible in the initial phone viewport.",
+      "Do reuse the board's artwork in its dashboard preview."
+    ],
+    "donts": [
+      "Don't apply handwriting to app controls or navigation.",
+      "Don't rely on stage color alone to convey the order of the diagram."
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font: 15px 'DM Sans',sans-serif;
+  color: #252e29;
+  background: #f8f9fa;
+}
+
+button,input,textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a,button {
+  touch-action: manipulation;
+}
+
+button,a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  background: #fff;
+  border: 1px solid #dfe4df;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+button:hover,a:hover {
+  color: #216443;
+}
+
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible {
+  outline: 3px solid #4a8869;
+  outline-offset: 2px;
+}
+
+header {
+  height: 60px;
+  background: white;
+  border-bottom: 1px solid #e2e7e2;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 26px;
+}
+
+header strong {
+  font-size: 14px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.brand {
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -.04em;
+}
+
+.brand svg,.stamp {
+  background: #28694a;
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px;
+  width: 32px;
+  height: 32px;
+}
+
+.primary,.active {
+  background: #276d4c;
+  color: white;
+  border-color: transparent;
+}
+
+.primary {
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 16px;
+}
+
+.primary:hover,.active:hover {
+  background: #205b3f;
+  color: white;
+}
+
+.alert,[role=alert] {
+  color: #8b332c;
+}
+
+.alert {
+  bottom: 64px;
+  z-index: 2;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+input,textarea {
+  padding: 9px;
+  border: 1px solid #cbd4cd;
+  border-radius: 6px;
+}
+
+h1 {
+  font-size: 29px;
+  letter-spacing: -.04em;
+  margin: 14px 0 4px;
+}
+
+@media (max-width: 650px) {
+  header {
+    padding: 0 12px;
+    gap: 9px;
+    height: 54px;
+  }
+  .primary {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+}
