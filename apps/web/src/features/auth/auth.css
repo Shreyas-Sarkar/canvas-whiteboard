@@ -1,0 +1,25 @@
+.authForm {
+  padding: 24px;
+}
+
+.authForm {
+  background: white;
+  width: min(390px,92vw);
+  margin: 10vh auto;
+  border: 1px solid #e0e6e2;
+  border-radius: 14px;
+}
+
+.authForm>a {
+  display: block;
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.authForm p {
+  line-height: 1.5;
+}
+
+.authForm .primary {
+  width: 100%;
+}
