@@ -1,0 +1,250 @@
+.divider {
+  height: 21px;
+  border-left: 1px solid #d8dfda;
+}
+
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #536258;
+  font-size: 13px;
+}
+
+.editor {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.surface {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: white;
+}
+
+@media (min-width: 651px) and (max-width: 1050px) {
+  .editor header {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+
+  .editor header:has(.boardTitle) .brand {
+    font-size: 0;
+    gap: 0;
+    flex: none;
+  }
+
+  .editor header .boardTitle {
+    width: clamp(90px, 20vw, 210px);
+    min-width: 0;
+  }
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  display: block;
+  background-image: radial-gradient(#dce4dd .8px,transparent .8px);
+  background-size: 20px 20px;
+}
+
+.canvas:focus-visible {
+  outline: 3px solid #4a8869;
+  outline-offset: -3px;
+}
+
+.canvas-keyboard-help {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  border: 1px solid #dfe4df;
+  border-radius: 8px;
+  background: white;
+  color: #252e29;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.canvas:focus-visible + .canvas-keyboard-help {
+  opacity: 1;
+}
+
+.canvas.hand {
+  cursor: grab;
+}
+
+.canvas.hand:active {
+  cursor: grabbing;
+}
+
+.art {
+  font-family: Caveat,cursive;
+  fill: #303c36;
+  user-select: none;
+}
+
+.zoom,.noteForm,.hint,.alert {
+  position: absolute;
+  border-radius: 12px;
+  border: 1px solid #e2e6e1;
+  background: white;
+  box-shadow: 0 3px 12px #223c2a12;
+}
+
+.zoom button {
+  border: 0;
+  padding: 7px;
+}
+
+.zoom svg {
+  width: 18px;
+  height: 18px;
+}
+
+.zoom {
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  padding: 3px;
+}
+
+.hint,.alert {
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.boardTitle {
+  font-weight: 600;
+  border: 0;
+  width: min(36vw,300px);
+}
+
+.noteForm {
+  padding: 24px;
+}
+
+.noteForm {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  width: min(320px,90vw);
+}
+
+.noteForm textarea {
+  height: 110px;
+}
+
+.noteForm button+button {
+  margin-left: 8px;
+}
+
+@media (max-width: 650px) {
+  .editor header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .editor header strong {
+    font-size: 12px;
+  }
+  .divider {
+    display: none;
+  }
+  .editor header {
+    position: relative;
+  }
+  .editor .mode {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 12px;
+    z-index: 1;
+    gap: 4px;
+    padding: 4px 7px;
+    border-radius: 8px;
+    border: 1px solid #e2e6e1;
+    background: white;
+    font-size: 11px;
+  }
+  .editor .mode svg {
+    width: 13px;
+    height: 13px;
+  }
+  .hint {
+    bottom: 70px;
+    width: max-content;
+    max-width: 90vw;
+  }
+  .zoom {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+.canvas.pattern-grid {
+  background-image: linear-gradient(to right, #e4eae5 1px, transparent 1px),
+    linear-gradient(to bottom, #e4eae5 1px, transparent 1px);
+}
+
+.canvas.pattern-plain {
+  background-image: none;
+}
+
+.canvas:not(.hand, .select) {
+  cursor: crosshair;
+}
+
+.selection > rect,
+.selection > path,
+.selection > circle,
+.marquee {
+  stroke: #276d4c;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.selection [data-handle] {
+  fill: white;
+}
+
+.selection [data-handle="resize"] {
+  cursor: nwse-resize;
+}
+
+.selection [data-handle="rotate"] {
+  cursor: grab;
+}
+
+.marquee {
+  fill: #276d4c1a;
+  stroke-dasharray: 4 3;
+}
+
+.editor .hint {
+  bottom: 82px;
+}
+
+@media (max-width: 650px) {
+  .editor header .boardTitle {
+    flex: 1;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
+  .editor header:has(.boardTitle) .spacer {
+    display: none;
+  }
+
+  .editor header > [role="status"] {
+    white-space: nowrap;
+  }
+}
