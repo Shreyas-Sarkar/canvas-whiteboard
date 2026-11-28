@@ -1,0 +1,70 @@
+.library {
+  max-width: 1180px;
+  padding: 30px 32px;
+  margin: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.card {
+  display: grid;
+  justify-content: stretch;
+  background: white;
+  border: 1px solid #e0e4e0;
+  border-radius: 10px;
+  overflow: hidden;
+  padding-bottom: 12px;
+  max-width: 370px;
+}
+
+.card svg {
+  width: 100%;
+  height: 145px;
+  background: #f4f8f4;
+  border-bottom: 1px solid #e2e8e3;
+}
+
+.card strong,.card small {
+  padding: 0 12px;
+}
+
+.library small {
+  color: #617167;
+}
+
+@media (max-width: 650px) {
+  .library {
+    padding: 20px 16px;
+  }
+}
+
+.card svg.thumbnail-pattern-dots {
+  background-image: radial-gradient(#dce4dd 0.65px, transparent 0.65px);
+  background-size: 8px 8px;
+}
+
+.card svg.thumbnail-pattern-grid {
+  background-image: linear-gradient(to right, #e4eae5 1px, transparent 1px),
+    linear-gradient(to bottom, #e4eae5 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.board-pages {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding-block: 20px;
+  color: #536258;
+  font-size: 14px;
+}
