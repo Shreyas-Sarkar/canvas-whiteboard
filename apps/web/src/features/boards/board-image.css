@@ -1,0 +1,14 @@
+.board-image-message:not([hidden]) {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 10px);
+  width: max-content;
+  max-width: min(240px, calc(100vw - 80px));
+  padding: 8px 10px;
+  background: white;
+  border: 1px solid #e2e6e1;
+  border-radius: 8px;
+  box-shadow: 0 3px 12px #223c2a12;
+  font-size: 13px;
+  pointer-events: none;
+}

@@ -1,0 +1,41 @@
+.board-image-upload {
+  position: relative;
+}
+
+.board-image-upload-message:not([hidden]) {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(100% + 10px);
+  width: max-content;
+  max-width: min(260px, calc(100vw - 86px));
+  padding: 8px 10px;
+  border: 1px solid #dfe4df;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 3px 12px #223c2a12;
+  font-size: 13px;
+}
+
+.board-image-upload-message[role="alert"] {
+  color: #8b332c;
+}
+
+@media (max-height: 560px) and (min-width: 651px) {
+  .board-image-upload-message:not([hidden]) {
+    position: fixed;
+    top: auto;
+    bottom: 16px;
+    left: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .board-image-upload-spinner {
+    animation: board-image-upload-spin 850ms linear infinite;
+  }
+}
+
+@keyframes board-image-upload-spin {
+  to { transform: rotate(360deg); }
+}
