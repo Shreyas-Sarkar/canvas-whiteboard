@@ -1,0 +1,86 @@
+.board-export {
+  position: relative;
+  flex: none;
+}
+
+.board-export-trigger {
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.board-export-trigger[aria-expanded="true"],
+.board-export-panel button:hover {
+  color: #205b3f;
+  background: #edf5ef;
+}
+
+.board-export-trigger[aria-disabled="true"] {
+  opacity: .55;
+  cursor: wait;
+}
+
+.board-export svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.65;
+}
+
+.board-export .board-export-caret {
+  width: 13px;
+  height: 13px;
+}
+
+.board-export-panel {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 148px;
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid #dfe4df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px #223c2a12;
+}
+
+.board-export-panel button {
+  justify-content: flex-start;
+  padding: 7px 8px;
+  border: 0;
+  font-size: 14px;
+  text-align: left;
+}
+
+.board-export-error {
+  width: min(216px, calc(100vw - 24px));
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.board-export-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .board-export-trigger {
+    width: 34px;
+    padding: 0;
+  }
+
+  .board-export-trigger span,
+  .board-export .board-export-caret {
+    display: none;
+  }
+}
