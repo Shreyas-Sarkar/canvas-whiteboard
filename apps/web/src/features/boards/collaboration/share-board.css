@@ -1,0 +1,213 @@
+.board-share-trigger {
+  flex: none;
+  min-height: 34px;
+  padding: 6px 13px;
+}
+
+.board-share-dialog {
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 24px;
+  border: 1px solid #dfe4df;
+  border-radius: 14px;
+  background: #fff;
+  color: #252e29;
+  box-shadow: 0 6px 22px #223c2a20;
+}
+
+.board-share-dialog::backdrop {
+  background: #17282038;
+}
+
+.board-share-heading,
+.board-share-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.board-share-heading h2 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -.03em;
+}
+
+.board-share-dialog .board-share-close,
+.board-share-dialog .board-share-remove {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-color: transparent;
+  color: #536258;
+}
+
+.board-share-dialog .board-share-close:hover {
+  background: #edf5ef;
+  color: #205b3f;
+}
+
+.board-share-dialog .board-share-remove:hover {
+  background: #fcf1ee;
+  color: #8b332c;
+}
+
+.board-share-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.board-share-form label {
+  min-width: 0;
+  margin: 0;
+}
+
+.board-share-form input,
+.board-share-link {
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.board-share-dialog select {
+  min-height: 38px;
+  padding: 5px 8px;
+  border: 1px solid #cbd4cd;
+  border-radius: 6px;
+  background: #fff;
+  color: #252e29;
+  font: 14px 'DM Sans', sans-serif;
+}
+
+.board-share-dialog select:focus-visible {
+  outline: 3px solid #4a8869;
+  outline-offset: 2px;
+}
+
+.board-share-form .primary {
+  min-height: 38px;
+  padding-inline: 12px;
+}
+
+.board-share-form p {
+  grid-column: 1 / -1;
+}
+
+.board-share-dialog p,
+.board-share-feedback {
+  margin: 0;
+  color: #536258;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.board-share-access {
+  margin-top: 24px;
+  border-top: 1px solid #dfe4df;
+  padding-top: 16px;
+}
+
+.board-share-access h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.board-share-access ul {
+  display: grid;
+  max-height: 12rem;
+  margin: 0;
+  padding: 3px;
+  overflow: auto;
+  list-style: none;
+  scrollbar-color: #a6b9ad #f4f8f4;
+}
+
+.board-share-access li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+}
+
+.board-share-email {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.board-share-access select {
+  min-height: 34px;
+}
+
+.board-share-owner {
+  grid-column: 2 / -1;
+  justify-self: end;
+  border-radius: 20px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #205b3f;
+  background: #edf5ef;
+}
+
+.board-share-footer {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #dfe4df;
+}
+
+.board-share-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #536258;
+  font-size: 13px;
+}
+
+.board-share-footer button {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.board-share-feedback:not(:empty),
+.board-share-link {
+  margin-top: 10px;
+}
+
+.board-share-dialog .board-share-error {
+  margin-top: 12px;
+  color: #8b332c;
+}
+
+@media (max-width: 650px) {
+  .board-share-trigger {
+    width: 36px;
+    padding: 0;
+  }
+
+  .board-share-trigger span {
+    display: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .board-share-dialog {
+    padding: 18px;
+  }
+
+  .board-share-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .board-share-form label {
+    grid-column: 1 / -1;
+  }
+}
