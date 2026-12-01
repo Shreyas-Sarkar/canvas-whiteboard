@@ -1,0 +1,57 @@
+.boardPresence {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.boardPresenceAvatar {
+  display: grid;
+  place-items: center;
+  min-width: 29px;
+  height: 29px;
+  padding: 0 3px;
+  border: 2px solid white;
+  border-radius: 20px;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.boardPresenceAvatar + .boardPresenceAvatar {
+  margin-left: -5px;
+}
+
+.boardPresenceExtra {
+  background: #ddefdf;
+  color: #252e29;
+}
+
+.boardPresenceDot {
+  width: 9px;
+  height: 9px;
+  border: 1px solid #a8b5ab;
+  border-radius: 50%;
+}
+
+.boardPresenceDot[data-connected="true"] {
+  border-color: #276d4c;
+  background: #276d4c;
+}
+
+.boardPresenceDot[data-stale="true"] {
+  margin-right: 4px;
+  border-color: #9b6615;
+  background: #9b6615;
+}
+
+.boardPeerLabel {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  color: white;
+  font: 600 11px/15px 'DM Sans', sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
