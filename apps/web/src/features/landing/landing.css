@@ -1,0 +1,461 @@
+.landing {
+  min-height: 100dvh;
+  background: #fff;
+}
+
+.landing ::selection {
+  background: #ddefdf;
+  color: #205b3f;
+}
+
+.landing-header {
+  padding: 0;
+}
+
+.landing-container {
+  width: min(100% - 48px, 1100px);
+  margin-inline: auto;
+}
+
+.landing-header nav,
+.landing-nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.landing-nav-links a {
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.landing-nav-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.landing-hero {
+  padding-block: clamp(38px, 6vw, 84px) clamp(40px, 6vw, 76px);
+  text-align: center;
+}
+
+.landing-hero h1 {
+  margin: 0;
+  font-size: clamp(38px, 6.5vw, 76px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.landing-hero h1 span,
+.landing-workflow h2 span {
+  color: #276d4c;
+}
+
+.landing-hero > p {
+  max-width: 42ch;
+  margin: 20px auto 0;
+  color: #536258;
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.landing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.landing-actions a {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.landing-secondary {
+  border: 1px solid #dfe4df;
+  border-radius: 8px;
+}
+
+.landing-secondary:hover {
+  background: #f4f8f4;
+  border-color: #a9beb0;
+}
+
+.landing-preview {
+  margin: clamp(28px, 4vw, 52px) 0 0;
+  border: 1px solid #dfe4df;
+  border-radius: 12px;
+  background: #fff;
+  text-align: start;
+}
+
+.landing-preview-header,
+.landing-preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  gap: 8px;
+  padding-inline: clamp(10px, 2vw, 20px);
+  font-size: 13px;
+}
+
+.landing-preview-header {
+  border-bottom: 1px solid #dfe4df;
+  font-weight: 600;
+}
+
+.landing-preview-header span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.landing-preview-header span svg,
+.landing-preview-header a {
+  color: #276d4c;
+}
+
+.landing-preview-header a {
+  min-height: 44px;
+}
+
+.landing-preview-header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.landing-preview-canvas {
+  height: clamp(260px, 39vw, 420px);
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  background: #fff radial-gradient(#dce4dd .8px, transparent .8px) 0 0 / 20px 20px;
+  scrollbar-color: #b0c4b5 #f4f8f4;
+  scrollbar-width: thin;
+}
+
+.landing-preview-canvas:focus-visible {
+  outline: 3px solid #4a8869;
+  outline-offset: -3px;
+}
+
+.landing-preview-canvas[data-zoom="1"],
+.landing-preview-canvas[data-zoom="2"] {
+  cursor: grab;
+}
+
+.landing-preview-canvas[data-zoom="1"]:active,
+.landing-preview-canvas[data-zoom="2"]:active {
+  cursor: grabbing;
+}
+
+.landing-preview-canvas > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.landing-preview-canvas[data-zoom="1"] > svg {
+  width: max(125%, 46rem);
+  height: auto;
+}
+
+.landing-preview-canvas[data-zoom="2"] > svg {
+  width: max(170%, 60rem);
+  height: auto;
+}
+
+.landing-preview-footer {
+  border-top: 1px solid #dfe4df;
+  color: #536258;
+}
+
+.landing-preview-footer p {
+  margin: 0;
+}
+
+.landing-preview-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.landing-preview-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: 0;
+  font-weight: 600;
+}
+
+.landing-preview-controls button:disabled {
+  cursor: default;
+}
+
+.landing-preview-controls button:hover:not(:disabled) {
+  background: #f4f8f4;
+}
+
+.landing-workflow {
+  padding-block: clamp(48px, 8vw, 112px);
+  border-top: 1px solid #e2e7e2;
+  background: #f4f8f4;
+  scroll-margin-top: 16px;
+}
+
+.landing-workflow-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+  align-items: start;
+  gap: clamp(28px, 5vw, 72px);
+}
+
+.landing-workflow h2 {
+  margin: 0;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 1.02;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.landing-workflow h2 span {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .landing-workflow h2 span {
+    white-space: nowrap;
+  }
+}
+
+.landing-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-bottom: 1px solid #c9d8cd;
+}
+
+.landing-steps li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
+  border-top: 1px solid #c9d8cd;
+}
+
+.landing-step-copy {
+  align-self: center;
+  padding: 25px clamp(16px, 2.5vw, 32px) 25px 0;
+}
+
+.landing-steps h3 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+
+.landing-steps p {
+  margin: 0;
+  color: #536258;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.landing-step-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 119px;
+  padding: 12px;
+  border-inline-start: 1px solid #c9d8cd;
+  background: #fbfdfb radial-gradient(#d3dfd5 .8px, transparent .8px) center / 16px 16px;
+  color: #303c36;
+}
+
+.landing-step-notes,
+.landing-step-flow {
+  gap: 6px;
+  font-family: Caveat, cursive;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.landing-step-notes span {
+  display: grid;
+  align-content: center;
+  width: min(112px, 45%);
+  min-height: 72px;
+  padding: 8px 12px;
+  background: #fff0b8;
+  box-shadow: 0 2px 3px #252e2920;
+  font-size: 18px;
+  transform: rotate(-5deg);
+}
+
+.landing-step-notes span + span {
+  min-height: 62px;
+  background: #ddefdf;
+  transform: translateY(7px) rotate(5deg);
+}
+
+.landing-step-flow span {
+  padding: 9px 7px;
+  border: 1px solid #a3bbad;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 16px;
+  text-align: center;
+}
+
+.landing-step-flow span:last-child {
+  background: #ddefdf;
+}
+
+.landing-step-flow svg {
+  flex-shrink: 0;
+  color: #276d4c;
+}
+
+.landing-step-share {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 8px;
+}
+
+.landing-step-share > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #b6cbbd;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.landing-step-share svg,
+.landing-step-art-divider {
+  color: #276d4c;
+}
+
+.landing-footer {
+  padding-block: 34px;
+  background: #1d372b;
+  color: #f4f8f4;
+}
+
+.landing-footer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 28px;
+}
+
+.landing-footer .brand {
+  justify-self: start;
+  min-height: 44px;
+}
+
+.landing-footer .brand svg {
+  background: #ddefdf;
+  color: #205b3f;
+}
+
+.landing-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+
+.landing-footer nav a {
+  min-height: 44px;
+  color: #dbeadf;
+  font-size: 14px;
+}
+
+.landing-footer a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.landing-footer a:focus-visible {
+  outline-color: #ddefdf;
+}
+
+.landing-footer .landing-footer-action {
+  justify-self: end;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #ddefdf;
+  color: #1d372b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.landing-footer .landing-footer-action:hover {
+  background: #fff;
+}
+
+@media (max-width: 650px) {
+  .landing-container {
+    width: calc(100% - 32px);
+  }
+
+  .landing-nav-links {
+    gap: 16px;
+  }
+
+  .landing-workflow-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-workflow h2 {
+    text-wrap: wrap;
+  }
+
+  .landing-workflow h2 span {
+    display: inline;
+  }
+
+  .landing-footer-layout {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .landing-footer .landing-footer-action {
+    justify-self: start;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 440px) {
+  .landing-steps li {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-step-copy {
+    padding: 18px 0 14px;
+  }
+
+  .landing-step-art {
+    min-height: 104px;
+    border-inline-start: 0;
+  }
+}
+
+@media (max-width: 350px) {
+  .landing-workflow-link {
+    display: none;
+  }
+}
