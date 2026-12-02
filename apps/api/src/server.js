@@ -1,0 +1,38 @@
+import express from 'express';
+import pg from 'pg';
+import { createRemoteJWKSet } from 'jose';
+import { readdir, readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { boardRoutes } from './features/boards/routes.js';
+import { startImageCleanup } from './features/boards/image-versions.js';
+import { boardSockets } from './features/realtime/board-sockets.js';
+import { storageConfigured } from './services/object-storage.js';
+
+const app = express();
+const server = createServer(app);
+const authUrl = (process.env.NEON_AUTH_BASE_URL || process.env.NEON_AUTH_URL)?.replace(/\/$/, '');
+const authOrigin = authUrl && new URL(authUrl).origin;
+const keys = authUrl && createRemoteJWKSet(new URL(process.env.NEON_AUTH_JWKS_URL || authUrl + '/.well-known/jwks.json'));
+const pool = process.env.DATABASE_URL && new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const staticDir = new URL('../../../dist/', import.meta.url);
+
+if (pool) {
+  pool.on('error', error => console.warn('Idle database connection dropped', error.code ?? error.name));
+  const migrations = new URL('../db/migrations/', import.meta.url);
+  for (const filename of (await readdir(migrations)).filter(name => name.endsWith('.sql')).sort()) {
+    await pool.query(await readFile(new URL(filename, migrations), 'utf8'));
+  }
+  startImageCleanup(pool);
+}
+
+const { notifyBoard, notifyAccess } = boardSockets(server, { pool, keys, authOrigin });
+app.get('/healthz', (_, res) => res.json({ status: 'ok' }));
+app.get('/api/config', (_, res) => res.json({ authUrl: authUrl || null, imageStorage: storageConfigured }));
+app.use('/api/boards', boardRoutes({ pool, keys, authOrigin, notifyBoard, notifyAccess }));
+app.use('/api', (_, res) => res.sendStatus(404));
+app.use(express.static(fileURLToPath(staticDir)));
+app.get('/{*path}', (_, res) => res.sendFile(fileURLToPath(new URL('index.html', staticDir))));
+
+const port = Number(process.env.PORT || 4173);
+server.listen(port, process.env.HOST || '127.0.0.1', () => console.log('Canvas running on port', port));
