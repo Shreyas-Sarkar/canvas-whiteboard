@@ -1,0 +1,50 @@
+# Canvas
+
+Canvas is a React and Express whiteboard backed by Neon Postgres, managed Auth, and private Object Storage. The public sample can be explored without an account. Sign-up opens a blank private board with the sticky-note tool selected.
+
+## Run locally
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [Canvas on localhost](http://localhost:4173). The sample board works without cloud credentials. Private boards use the variables in `.env.example`. The server loads `.env.local`, then `.env` for local overrides. Both files are ignored by Git.
+
+## Try the same board in two browsers
+
+With Chrome and the Postgres command-line tools installed, run `npm run build && npm run demo:collaboration`. The command prints one board link per identity. Open Maya's link as owner and Alex's as editor. Edit either canvas, move a pointer, or change Alex's role from Maya's Share dialog. The demo uses a disposable local database, a signed local identity fixture, and in-memory image storage. Stop the command with Control+C when finished.
+
+## Public preview
+
+[render.yaml](render.yaml) describes a single free Render web service. It serves React, Express, and Socket.IO together and checks `/healthz` on startup. Configure the Neon environment variables shown in the blueprint, use a dedicated preview branch, and add the final origin to both Neon Auth's trusted domains and the private bucket's CORS rules. Board creation defaults to 20 boards per account and 150 across the project. The PostgreSQL transaction enforces these limits across concurrent requests.
+
+## Neon setup
+
+The linked Neon branch is described in the local `.neon` configuration. From a linked checkout with the Neon CLI authenticated, run `neon deploy` to apply [neon.ts](neon.ts) and pull its environment variables. Add the app origin to Neon Auth's trusted domains. On the private `uploads` bucket, allow browser `PUT` requests with the `Content-Type` header from that same origin. The Express server applies the database migrations at startup. Use a dedicated development branch when testing against a project with real accounts or boards.
+
+## Source layout
+
+| Path | Responsibility |
+| --- | --- |
+| `apps/web/src/features/` | React authentication, board editor, and dashboard |
+| `apps/web/src/shared/` | Shared UI and styles |
+| `apps/api/src/features/` | Board and image HTTP routes |
+| `apps/api/src/services/` | Neon Object Storage client and signed URLs |
+| `apps/api/db/migrations/` | Postgres schema |
+| `tests/integration/` | Local Postgres and JWT authorization tests |
+| `packages/board-elements/` | Element validation and legacy note conversion shared by web and API |
+| `tests/e2e/` | Chrome editing journey and Neon smoke test |
+
+`npm run build` writes the React build to `dist`. `npm start` serves it alongside the API.
+
+## Verification
+
+- `npm test` requires local Postgres tools on `PATH`. It starts an isolated database and verifies persistence, account isolation, and stale-write rejection.
+- `npm run build && npm run test:editing` uses Chrome, Express, and a disposable Postgres database. It draws a database diagram, exercises the editing tools, reloads the saved board, and checks dashboard previews and phone viewing. Authentication uses local signed test sessions.
+- `npm run build && npm run test:media` uses the same local database and signed test sessions, plus the private Neon `uploads` bucket. The fixture needs port 4173 free and the corresponding `http://localhost:4173` bucket CORS rule. It uploads PNG, JPEG, and WebP images, checks access controls, exercises emoji and all four chart types, opens both exports offline, then deletes its own storage objects.
+- `npm run build && npm run test:collaboration` uses two isolated Chrome sessions with real Express, Socket.IO, and PostgreSQL. It verifies the public entry, invite roles, concurrent saves, live cursors, shared media and exports, rejoining, and access revocation.
+- `npm run build && npm run test:invite` uses Chrome with simulated Neon Auth responses to verify that invited users return to the shared board after sign-up, sign-in, and email verification.
+- `npm run test:live` requires Chrome and the running Neon-backed app. It creates a synthetic account, board, sticky note, and PNG on the configured branch and verifies sign-up, sign-in, reload, dashboard preview, and private image access. Those records remain on the branch.
+
+See the [product brief](PRODUCT.md), [phased build plan](docs/build-plan.md), [Phase 2 editing](docs/phase-2-editing.md), [Phase 3 media](docs/phase-3-media.md), and [Phase 4 collaboration](docs/phase-4-collaboration.md) for scope. AI follows the non-AI release.
