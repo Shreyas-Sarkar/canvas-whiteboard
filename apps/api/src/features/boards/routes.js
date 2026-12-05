@@ -7,6 +7,7 @@ import {
 } from './access.js';
 import { applyLegacyNotes, legacyNotesFor, validLegacyNotes } from './canvas.js';
 import { boardCreationLimits, createBoard } from './create-board.js';
+import { deleteBoard } from './delete-board.js';
 import { listBoardPreviews } from './board-library.js';
 import { imageRoutes } from './image-routes.js';
 import { memberRoutes } from './member-routes.js';
@@ -22,7 +23,7 @@ async function withBoardMedia({ image_sha256, image_slot, image_version, ...boar
   return { ...board, image_url: preview, assets };
 }
 
-export function boardRoutes({ pool, keys, authOrigin, notifyBoard = () => {}, notifyAccess = () => {} }) {
+export function boardRoutes({ pool, keys, authOrigin, notifyBoard = () => {}, notifyAccess = () => {}, notifyDeleted = () => {} }) {
   const router = Router();
   const limits = boardCreationLimits();
 
@@ -75,6 +76,12 @@ export function boardRoutes({ pool, keys, authOrigin, notifyBoard = () => {}, no
     if (!board) return res.sendStatus(404);
     const assets = await signBoardAssets(pool, [board]);
     return res.json(await withBoardMedia(board, assets.get(board.id)));
+  });
+
+  router.delete('/:id', async (req, res) => {
+    const { status, emails } = await deleteBoard(pool, req.params.id, req.identity);
+    if (status === 204) await notifyDeleted(req.params.id, [req.identity.email, ...emails]);
+    return res.sendStatus(status);
   });
 
   router.put('/:id', async (req, res) => {

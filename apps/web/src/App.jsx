@@ -371,6 +371,15 @@ export default function App() {
           }
         })}
         onCreate={() => location.assign(createBoardPath(crypto.randomUUID()))}
+        onDelete={boardId => act(async () => {
+          try {
+            await api('/' + boardId, 'DELETE');
+          } catch (failure) {
+            // Another tab may have deleted it already.
+            if (failure.status !== 404) throw failure;
+          }
+          await refreshLibrary();
+        })}
         onSignOut={() => act(async () => {
           const result = await auth.signOut();
           if (result.error) throw Error(result.error.message);

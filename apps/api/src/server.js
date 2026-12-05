@@ -26,10 +26,10 @@ if (pool) {
   startImageCleanup(pool);
 }
 
-const { notifyBoard, notifyAccess } = boardSockets(server, { pool, keys, authOrigin });
+const { notifyBoard, notifyAccess, notifyDeleted } = boardSockets(server, { pool, keys, authOrigin });
 app.get('/healthz', (_, res) => res.json({ status: 'ok' }));
 app.get('/api/config', (_, res) => res.json({ authUrl: authUrl || null, imageStorage: storageConfigured }));
-app.use('/api/boards', boardRoutes({ pool, keys, authOrigin, notifyBoard, notifyAccess }));
+app.use('/api/boards', boardRoutes({ pool, keys, authOrigin, notifyBoard, notifyAccess, notifyDeleted }));
 app.use('/api', (_, res) => res.sendStatus(404));
 app.use(express.static(fileURLToPath(staticDir)));
 app.get('/{*path}', (_, res) => res.sendFile(fileURLToPath(new URL('index.html', staticDir))));

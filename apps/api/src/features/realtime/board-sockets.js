@@ -159,5 +159,13 @@ export function boardSockets(server, { pool, keys, authOrigin }) {
     await Promise.all(checks);
   }
 
-  return { io, notifyBoard, notifyAccess };
+  async function notifyDeleted(boardId, emails) {
+    for (const email of emails) {
+      if (email) io.to(libraryRoom(email)).emit('library:changed');
+    }
+    const sessions = boards.get(boardId.toLowerCase());
+    if (sessions) await Promise.all([...sessions].map(session => refreshAccess(session, sessions)));
+  }
+
+  return { io, notifyBoard, notifyAccess, notifyDeleted };
 }

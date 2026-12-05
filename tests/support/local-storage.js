@@ -11,8 +11,14 @@ export async function startLocalStorage(t, { failDelete } = {}) {
       res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, PUT, DELETE, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || 'content-type');
     }
-    const path = new URL(req.url, 'http://127.0.0.1').pathname;
+    const { pathname: path, searchParams } = new URL(req.url, 'http://127.0.0.1');
     if (req.method === 'OPTIONS') return res.writeHead(204).end();
+    if (req.method === 'GET' && searchParams.get('list-type') === '2') {
+      const keys = [...objects.keys()].map(key => key.slice('/uploads/'.length)).filter(key => key.startsWith(searchParams.get('prefix')));
+      const contents = keys.map(key => `<Contents><Key>${key}</Key></Contents>`).join('');
+      res.writeHead(200, { 'Content-Type': 'application/xml' });
+      return res.end(`<ListBucketResult><IsTruncated>false</IsTruncated>${contents}</ListBucketResult>`);
+    }
     if (!path.startsWith('/uploads/boards/')) return res.writeHead(404).end();
     if (req.method === 'PUT') {
       const parts = [];

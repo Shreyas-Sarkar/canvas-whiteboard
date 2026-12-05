@@ -1,4 +1,5 @@
 import { deleteSavedImage, storageConfigured } from '../../services/object-storage.js';
+import { removeDeletedBoardFiles } from './delete-board.js';
 
 export async function removeRetiredImage(pool, boardId, version) {
   const client = await pool.connect();
@@ -43,6 +44,7 @@ export function startImageCleanup(pool) {
             WHERE board_id=$1 AND version=$2`, [board_id, version]);
         }
       }
+      await removeDeletedBoardFiles(pool);
     } catch (error) {
       console.warn('Board image cleanup could not run', error.code ?? error.name);
     } finally {

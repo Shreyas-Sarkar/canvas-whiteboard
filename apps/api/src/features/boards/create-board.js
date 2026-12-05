@@ -22,8 +22,11 @@ export async function createBoard(pool, id, ownerId, { perUser, perProject }) {
     // Serialize create requests across server processes before counting visible boards.
     await connection.query("SELECT pg_advisory_xact_lock(hashtextextended('canvas-whiteboard.create-board', 0))");
     const { rows: [existing] } = await connection.query('SELECT owner_id FROM boards WHERE id=$1', [id]);
+    const { rowCount: deleted } = await connection.query('SELECT 1 FROM deleted_boards WHERE id=$1', [id]);
     let result;
-    if (existing) {
+    if (deleted) {
+      result = { status: 409, body: { error: 'This board was deleted.' } };
+    } else if (existing) {
       result = existing.owner_id === ownerId ? { status: 201, body: { id } } : { status: 409 };
     } else {
       const { rows: [limits] } = await connection.query(

@@ -68,3 +68,72 @@
   color: #536258;
   font-size: 14px;
 }
+
+.card-item {
+  position: relative;
+  max-width: 370px;
+}
+
+.card-item .card-delete {
+  position: absolute;
+  right: 8px;
+  bottom: 12px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  color: #536258;
+}
+
+.card-item .card-delete:hover {
+  background: #fcf1ee;
+  color: #8b332c;
+}
+
+.card strong {
+  padding-right: 48px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.delete-dialog {
+  width: min(420px, calc(100% - 24px));
+  padding: 24px;
+  border: 1px solid #dfe4df;
+  border-radius: 14px;
+  color: #252e29;
+  box-shadow: 0 6px 22px #223c2a20;
+}
+
+.delete-dialog::backdrop {
+  background: #17282038;
+}
+
+.delete-dialog h2 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+
+.delete-dialog p {
+  line-height: 1.5;
+}
+
+.delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.delete-actions .danger {
+  border-color: #8b332c;
+  background: #8b332c;
+  color: #fff;
+}
+
+.delete-actions .danger:hover {
+  background: #74281f;
+}

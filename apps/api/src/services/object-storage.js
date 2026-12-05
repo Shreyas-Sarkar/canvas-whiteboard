@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 const bucket = 'uploads';
@@ -132,6 +132,17 @@ export function deletePendingAsset(boardId, slot) {
 
 export function deleteUncommittedAsset(boardId, id) {
   return deleteAssetObject(committedAsset(boardId, id));
+}
+
+export async function deleteBoardObjects(boardId) {
+  let token;
+  do {
+    const page = await client.send(new ListObjectsV2Command({
+      Bucket: bucket, Prefix: `boards/${boardId}/`, ContinuationToken: token,
+    }), { abortSignal: AbortSignal.timeout(12_000) });
+    for (const { Key } of page.Contents ?? []) await deleteAssetObject({ Bucket: bucket, Key });
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
 }
 
 function deleteAssetObject(target) {
