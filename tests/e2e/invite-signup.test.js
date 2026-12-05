@@ -30,6 +30,7 @@ async function openFixture(t, {
   const signups = [];
   const boardRequests = [];
   const requestedCodes = [];
+  const resets = [];
   let signedIn = alreadySignedIn;
   let verified = !verify && !unverifiedSession;
   await page.route('**/*', async route => {
@@ -61,6 +62,16 @@ async function openFixture(t, {
       requestedCodes.push(request.postDataJSON());
       return route.fulfill({ json: { success: true } });
     }
+    if (path === '/auth/email-otp/request-password-reset') {
+      requestedCodes.push({ ...request.postDataJSON(), type: 'forget-password' });
+      return route.fulfill({ json: { success: true } });
+    }
+    if (path === '/auth/email-otp/reset-password') {
+      const body = request.postDataJSON();
+      if (body.otp !== '012345') return route.fulfill({ status: 400, json: { code: 'INVALID_OTP', message: 'Invalid OTP' } });
+      resets.push(body);
+      return route.fulfill({ json: { success: true } });
+    }
     if (path === '/auth/email-otp/verify-email') {
       const { email: address, otp } = request.postDataJSON();
       if (!requestedCodes.length || address !== email || otp !== '012345') {
@@ -89,7 +100,7 @@ async function openFixture(t, {
     verified = true;
     return page.goto(signups.at(-1).callbackURL);
   }
-  return { page, signups, boardRequests, completeVerification, requestedCodes };
+  return { page, signups, boardRequests, completeVerification, requestedCodes, resets };
 }
 
 async function submitAuth(page, action) {
@@ -216,4 +227,29 @@ test('unsafe sign-in destinations are dropped when switching to signup', async t
   const callback = new URL(signups[0].callbackURL);
   assert.equal(callback.origin, origin);
   assert.match(callback.searchParams.get('next'), /^\/new\?board=/);
+});
+
+test('a forgotten password can be reset by code without losing the shared board link', async t => {
+  const { page, requestedCodes, resets } = await openFixture(t, { verify: false });
+  const next = new URLSearchParams({ next: sharedPath });
+  await page.goto(origin + '/login?' + next);
+  await page.getByRole('link', { name: 'Forgot your password?' }).click();
+  await expect(page).toHaveURL(origin + '/reset-password?' + next);
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByRole('button', { name: 'Send reset code' }).click();
+  await expect(page.getByRole('status')).toContainText('If this address has an account');
+  await page.getByLabel('Reset code', { exact: true }).fill('999999');
+  await page.getByLabel('New password', { exact: true }).fill('replacement-password');
+  await page.getByRole('button', { name: 'Update password' }).click();
+  await expect(page.getByRole('alert')).toContainText('Invalid OTP');
+  assert.deepEqual(resets, []);
+  await page.getByLabel('Reset code', { exact: true }).fill(' 012345 ');
+  await page.getByRole('button', { name: 'Update password' }).click();
+  await expect(page.getByRole('heading', { name: 'Password updated' })).toBeVisible();
+  assert.deepEqual(requestedCodes, [{ email, type: 'forget-password' }]);
+  assert.deepEqual(resets, [{ email, otp: '012345', password: 'replacement-password' }]);
+  await page.getByRole('link', { name: 'Go to sign in' }).click();
+  await expect(page).toHaveURL(origin + '/login?' + next);
+  await submitAuth(page, 'Sign in');
+  await expect(page.getByLabel('Whiteboard canvas')).toBeVisible();
 });

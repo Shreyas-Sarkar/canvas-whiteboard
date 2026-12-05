@@ -4,7 +4,7 @@ import Brand from '../../shared/Brand';
 import './auth.css';
 
 export default function AuthForm({
-  signup, ready, submit, busy, error, notice, signInLink, signUpLink, invited, verificationEmail, sendVerificationCode,
+  signup, ready, submit, busy, error, notice, signInLink, signUpLink, resetLink, invited, verificationEmail, sendVerificationCode,
 }) {
   const heading = signup ? (invited ? 'Create an account' : 'Create your board') : 'Welcome back';
   const description = invited
@@ -48,6 +48,7 @@ export default function AuthForm({
         <button disabled={!ready || busy} className="primary">
           {busy ? 'Please wait…' : verificationEmail ? 'Verify email' : signup ? 'Create account' : 'Sign in'}
         </button>
+        {resetLink && !verificationEmail && <a href={resetLink}>Forgot your password?</a>}
         <a href={signup || verificationEmail ? signInLink : signUpLink}>
           {verificationEmail ? 'Return to sign in' : signup ? 'Already have an account? Sign in' : 'Create an account'}
         </a>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createAuthClient } from '@neon/auth';
 import { BetterAuthReactAdapter } from '@neon/auth/react/adapters';
 import AuthForm from './features/auth/AuthForm';
+import ResetPassword from './features/auth/ResetPassword';
 import Editor from './features/boards/Editor';
 import Dashboard from './features/dashboard/Dashboard';
 import Brand from './shared/Brand';
@@ -95,6 +96,7 @@ export default function App() {
   const sample = route === '/sample';
   const signup = route === '/signup';
   const signin = route === '/login';
+  const reset = route === '/reset-password';
   const creating = route === '/new';
   const dashboard = route === '/boards';
   const id = board?.id;
@@ -151,7 +153,7 @@ export default function App() {
       });
       setImageStorage(Boolean(config.imageStorage));
       setReady(true);
-      if (signup || signin) return;
+      if (signup || signin || reset) return;
 
       let next = route;
       if (creating) {
@@ -184,7 +186,7 @@ export default function App() {
     }
 
     initialize().catch(error => setError(error.message));
-  }, [sample, landing, signup, signin, creating]);
+  }, [sample, landing, signup, signin, reset, creating]);
 
   async function act(action) {
     if (actionInProgress.current) return;
@@ -338,6 +340,7 @@ export default function App() {
       />
     );
   }
+  if (reset) return <ResetPassword auth={auth} ready={ready} loadError={error} signInLink={authPath('/login', authNext)} />;
   if (signup || signin || verificationEmail) {
     return (
       <AuthForm
@@ -349,6 +352,7 @@ export default function App() {
         notice={notice}
         signInLink={!signup && !signin ? authPath('/login', route) : signInLink}
         signUpLink={authPath('/signup', invitePath)}
+        resetLink={signin ? authPath('/reset-password', authNext) : null}
         invited={Boolean(invitePath)}
         verificationEmail={verificationEmail}
         sendVerificationCode={sendVerificationCode}

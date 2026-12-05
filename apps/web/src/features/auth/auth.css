@@ -23,3 +23,8 @@
 .authForm .primary {
   width: 100%;
 }
+
+.authForm .resend {
+  width: 100%;
+  margin-top: 8px;
+}
