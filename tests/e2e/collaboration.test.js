@@ -105,6 +105,17 @@ test('two independent sessions share and edit one board, then enforce role chang
   assert.equal(arrivals, 2);
   console.log('PASS concurrent edits survive on both screens without a refresh');
 
+  await button(owner, 'Undo').click();
+  await expect(note(owner, 'From Maya')).toHaveCount(0);
+  await expect(note(editor, 'From Maya')).toHaveCount(0);
+  await expect(note(owner, 'From Alex')).toBeVisible();
+  await button(owner, 'Redo').click();
+  for (const page of [owner, editor]) {
+    await expect(note(page, 'From Maya')).toBeVisible();
+    await expect(note(page, 'From Alex')).toBeVisible();
+  }
+  console.log('PASS undo and redo after a teammate edit change only your own work');
+
   const makePng = async color => Buffer.from(await editor.evaluate(color => {
     const bitmap = document.createElement('canvas');
     bitmap.width = 140;

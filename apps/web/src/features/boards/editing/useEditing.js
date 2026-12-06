@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { containsPoint, createElement, defaultStyle, elementBounds, selectionBounds } from '../elements/geometry.js';
+import { rebaseSnapshot, sameDrawing } from '../collaboration/mergeBoard.js';
 import { dragBox, transformSelection, withinMarquee } from './edit-geometry.js';
 import { fitsCanvasBudget, maxElements, validElement } from '../../../../../../packages/board-elements/validation.js';
 
@@ -41,6 +42,12 @@ export function useEditing({ draft, setDraft, tool, setTool, enabled, zoom, asse
     setPast([]);
     setFuture([]);
     setSelectedIds([]);
+  }, []);
+  const rebaseHistory = useCallback((base, next) => {
+    const rebase = snapshot => rebaseSnapshot(snapshot, base, next);
+    setPast(items => items.map(rebase));
+    setFuture(items => items.map(rebase));
+    setEdit(current => current && !current.changed ? { ...current, before: rebase(current.before) } : current);
   }, []);
   const selection = draft.elements.filter(element => selectedIds.includes(element.id));
   const visible = preview ?? draft.elements;
@@ -108,14 +115,24 @@ export function useEditing({ draft, setDraft, tool, setTool, enabled, zoom, asse
   function restore(direction) {
     const source = direction === 'undo' ? past : future;
     if (!enabled || !source.length) return;
-    if (direction === 'undo') {
-      setPast(past.slice(0, -1));
-      setFuture([...future, drawingSnapshot(draft)]);
-    } else {
-      setFuture(future.slice(0, -1));
-      setPast([...past, drawingSnapshot(draft)]);
+    // A teammate's edit can leave a step with nothing left to change. Skip those.
+    const index = source.findLastIndex(snapshot => !sameDrawing(snapshot, draft));
+    const target = source[index];
+    const remaining = source.slice(0, Math.max(0, index));
+    if (target && (target.elements.length > maxElements || !hasRoom(target.elements))) {
+      setCapacityMessage('Board size limit reached. Remove some artwork before adding more.');
+      return;
     }
-    setDraft(current => ({ ...current, ...source.at(-1) }));
+    const opposite = items => target ? [...items, drawingSnapshot(draft)] : items;
+    if (direction === 'undo') {
+      setPast(remaining);
+      setFuture(opposite);
+    } else {
+      setFuture(remaining);
+      setPast(opposite);
+    }
+    if (!target) return;
+    setDraft(current => ({ ...current, ...target }));
     setSelectedIds([]);
     setEdit(null);
   }
@@ -362,6 +379,7 @@ export function useEditing({ draft, setDraft, tool, setTool, enabled, zoom, asse
     undo: () => restore('undo'),
     redo: () => restore('redo'),
     resetHistory,
+    rebaseHistory,
     discardInteraction,
     dismissCapacityMessage: () => setCapacityMessage(''),
     duplicate: () => insertCopies(selection),

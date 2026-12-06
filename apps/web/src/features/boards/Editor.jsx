@@ -97,7 +97,7 @@ export default function Editor({
     onPlace: point => insertMedia('emoji', { emoji }, [64, 64], point),
     onEditChart: element => setChart({ element }),
   });
-  const { edit, busy: editingBusy, resetHistory, discardInteraction } = editing;
+  const { edit, busy: editingBusy, resetHistory, rebaseHistory, discardInteraction } = editing;
   const editLabel = { sticky: 'Sticky note', bullets: 'Bullet list', text: 'Text' }[edit?.element.type];
 
   useEffect(() => {
@@ -127,8 +127,9 @@ export default function Editor({
     uncertainSave.current = null;
     setCanvasState({ draft: remote, persisted: remote, conflict: false });
     setError('');
-    resetHistory();
-  }, [board, saving, dirty, viewer, chart, editingBusy, resetHistory]);
+    if (viewer) resetHistory();
+    else rebaseHistory(draft, remote);
+  }, [board, saving, dirty, draft, viewer, chart, editingBusy, resetHistory, rebaseHistory]);
 
   function frameBoard([left, top, boardWidth, boardHeight], topInset = 47) {
     const { clientWidth: width, clientHeight: height } = canvas.current;
@@ -314,7 +315,7 @@ export default function Editor({
         const { merged, conflicts } = mergeBoard(snapshot, current.draft, result.content, { preserveLocal: true });
         return { draft: merged, persisted: result.content, conflict: conflicts.length > 0 };
       });
-      if (result.rebased) resetHistory();
+      if (result.rebased) rebaseHistory(snapshot, result.content);
     } catch (error) {
       uncertainSave.current = !error.status || error.status >= 500 ? snapshot : null;
       setError(error.message);
@@ -322,7 +323,7 @@ export default function Editor({
       saveInProgress.current = false;
       setSaving(false);
     }
-  }, [dirty, canSave, conflict, draft, persisted, onSave, resetHistory]);
+  }, [dirty, canSave, conflict, draft, persisted, onSave, rebaseHistory]);
 
   useEffect(() => {
     if (!canSave || !dirty || saving || saveError) return;

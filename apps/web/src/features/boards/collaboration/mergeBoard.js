@@ -12,6 +12,17 @@ export function boardContent(board) {
   return { title: board.title, background: board.background, elements: board.elements };
 }
 
+export function sameDrawing(a, b) {
+  return a.background === b.background && equal(a.elements, b.elements);
+}
+
+// Carries an undo snapshot over incoming edits. Where both touched an item, the incoming version wins,
+// so undo can never revert a teammate's work.
+export function rebaseSnapshot(snapshot, base, next) {
+  const { merged } = mergeBoard(base, { ...snapshot, title: base.title }, next);
+  return { elements: merged.elements, background: merged.background };
+}
+
 export function mergeBoard(base, local, remote, { preserveLocal = false } = {}) {
   const merged = { ...remote };
   const conflicts = [];
