@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { boardRoutes } from './features/boards/routes.js';
 import { startImageCleanup } from './features/boards/image-versions.js';
+import { securityHeaders } from './security.js';
 import { boardSockets } from './features/realtime/board-sockets.js';
 import { storageConfigured } from './services/object-storage.js';
 
@@ -27,12 +28,20 @@ if (pool) {
 }
 
 const { notifyBoard, notifyAccess, notifyDeleted } = boardSockets(server, { pool, keys, authOrigin });
+app.disable('x-powered-by');
+app.use(securityHeaders({ authUrl, storageUrl: process.env.AWS_ENDPOINT_URL_S3 }));
 app.get('/healthz', (_, res) => res.json({ status: 'ok' }));
 app.get('/api/config', (_, res) => res.json({ authUrl: authUrl || null, imageStorage: storageConfigured }));
 app.use('/api/boards', boardRoutes({ pool, keys, authOrigin, notifyBoard, notifyAccess, notifyDeleted }));
 app.use('/api', (_, res) => res.sendStatus(404));
 app.use(express.static(fileURLToPath(staticDir)));
 app.get('/{*path}', (_, res) => res.sendFile(fileURLToPath(new URL('index.html', staticDir))));
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  const status = error.status >= 400 && error.status < 500 ? error.status : 500;
+  if (status === 500) console.error(`${req.method} request failed`, error);
+  res.status(status).json({ error: status === 500 ? 'Something went wrong. Try again.' : 'Invalid request.' });
+});
 
 const port = Number(process.env.PORT || 4173);
 server.listen(port, process.env.HOST || '127.0.0.1', () => console.log('Canvas running on port', port));

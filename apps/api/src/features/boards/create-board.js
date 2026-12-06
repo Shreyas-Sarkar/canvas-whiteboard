@@ -1,17 +1,9 @@
-function boardLimit(name, fallback) {
-  const value = process.env[name];
-  if (value === undefined || value === '') return fallback;
-  const limit = Number(value);
-  if (!/^\d+$/.test(value) || !Number.isSafeInteger(limit) || limit < 1) {
-    throw new Error(`${name} must be a positive integer.`);
-  }
-  return limit;
-}
+import { positiveLimit } from '../../limits.js';
 
 export function boardCreationLimits() {
   return {
-    perUser: boardLimit('MAX_BOARDS_PER_USER', 20),
-    perProject: boardLimit('MAX_BOARDS_PER_PROJECT', 150),
+    perUser: positiveLimit('MAX_BOARDS_PER_USER', 20),
+    perProject: positiveLimit('MAX_BOARDS_PER_PROJECT', 150),
   };
 }
 

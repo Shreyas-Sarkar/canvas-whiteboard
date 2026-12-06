@@ -1,5 +1,7 @@
 import { json, Router } from 'express';
 import { boardSaveBytes, fitsCanvasBudget, maxElements, uuid, validCanvas, validText } from '../../../../../packages/board-elements/validation.js';
+import { positiveLimit } from '../../limits.js';
+import { apiLimits } from '../../security.js';
 import { imageUrl, storageConfigured } from '../../services/object-storage.js';
 import { assetRoutes, referencedAssetIds, signBoardAssets } from './asset-routes.js';
 import {
@@ -26,6 +28,10 @@ async function withBoardMedia({ image_sha256, image_slot, image_version, ...boar
 export function boardRoutes({ pool, keys, authOrigin, notifyBoard = () => {}, notifyAccess = () => {}, notifyDeleted = () => {} }) {
   const router = Router();
   const limits = boardCreationLimits();
+  const { requests, changes } = apiLimits({
+    requestsPerMinute: positiveLimit('MAX_REQUESTS_PER_MINUTE', 600),
+    changesPerTenMinutes: positiveLimit('MAX_CHANGES_PER_TEN_MINUTES', 60),
+  });
 
   router.use(async (req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -40,6 +46,7 @@ export function boardRoutes({ pool, keys, authOrigin, notifyBoard = () => {}, no
     }
     next();
   });
+  router.use(requests);
   router.use((req, res, next) => {
     const boardSave = req.method === 'PUT' && uuid(req.path.slice(1).replace(/\/$/, ''));
     (boardSave ? readBoardSave : readRequest)(req, res, next);
@@ -55,6 +62,8 @@ export function boardRoutes({ pool, keys, authOrigin, notifyBoard = () => {}, no
     const boards = await Promise.all(page.boards.map(board => withBoardMedia(board, assets.get(board.id))));
     res.json({ ...page, boards });
   });
+
+  router.post(['/', '/:id/members', '/:id/image', '/:id/assets/init'], changes);
 
   router.post('/', async (req, res) => {
     const id = req.body?.id;
