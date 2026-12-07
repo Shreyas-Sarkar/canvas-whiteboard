@@ -9,9 +9,11 @@ import pg from 'pg';
 import { DeleteObjectsCommand, ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3';
 import test from 'node:test';
 import { startBoardServer } from '../support/board-server.js';
+import { requireDevBranch } from '../support/require-dev-branch.js';
 import { maxElements } from '../../packages/board-elements/validation.js';
 
 test('uploads images, edits every chart type, transforms emoji and exports the full board', { timeout: 100_000 }, async t => {
+  requireDevBranch();
   const storageEnv = Object.fromEntries(
     ['AWS_ENDPOINT_URL_S3', 'AWS_REGION', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'].map(key => {
       assert.ok(process.env[key], 'Missing Neon storage configuration: ' + key);

@@ -1,6 +1,9 @@
 // Opt-in smoke test. Creates one synthetic Neon user and a private test board.
 import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
+import { requireDevBranch } from '../support/require-dev-branch.js';
+
+requireDevBranch();
 
 const base = 'http://localhost:4173';
 const browser = await chromium.launch({ channel: 'chrome' });

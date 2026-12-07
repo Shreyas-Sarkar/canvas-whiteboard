@@ -7,7 +7,7 @@
     "build": "vite build",
     "start": "node --env-file-if-exists=.env.local --env-file-if-exists=.env apps/api/src/server.js",
     "dev": "npm run build && npm start",
-    "test:live": "node tests/e2e/live-neon.mjs",
+    "test:live": "node --env-file-if-exists=.env.local --env-file-if-exists=.env tests/e2e/live-neon.mjs",
     "test:editing": "node --test tests/e2e/editing.test.js",
     "test:media": "node --env-file-if-exists=.env.local --env-file-if-exists=.env --test tests/e2e/media.test.js",
     "demo:collaboration": "node scripts/demo-collaboration.mjs",
