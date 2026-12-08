@@ -59,3 +59,18 @@ December 2, 2026. The updated local build ran against Neon Auth, the configured 
 | Live sharing | Live Neon, in-app browser owner and verified Chrome collaborator | PASS. Both sessions displayed the other account in presence and received each other’s edits without a reload. Viewer demotion closed the open chart editor and removed editing controls while still receiving edits. Revocation removed the open board and dashboard card, and the direct link was denied after reload. Re-inviting as Editor restored the dashboard card and let the collaborator save a new edit that appeared live for the owner. |
 
 `npm run build`, `npm test` (11 integration tests), `npm run test:invite` (nine Chrome tests), `npm run test:editing`, `npm run test:collaboration`, `npm run test:media`, and `npm run test:live` all passed. The live smoke test covered signup, private board creation, reload persistence, byte-for-byte signed image retrieval, the dashboard preview, sign-out, and email/password sign-in. `npm audit --omit=dev` reported zero vulnerabilities. The production database connection was not deliberately interrupted. The new private test board and shared QA notes remain on Neon, and the collaborator is back in the Editor role.
+
+## Launch fixes
+
+December 12, 2026. Visible Chrome windows driven by agent-browser, against Neon Auth, Postgres, and Object Storage on the `development` branch. Two synthetic accounts were used.
+
+| Area | Result | Observed behavior |
+| --- | --- | --- |
+| Password reset | PASS | Neon accepted the request and rejected a wrong code. After the reset the old password failed and the new one worked. The code was set in the development database, so inbox delivery was not checked. |
+| Board deletion | PASS | The dialog asks first and focuses Cancel. A teammate's open board closed live, the link stopped working, and no files remained in storage. |
+| Undo with a teammate | PASS | Undo and redo after a teammate's edit changed only the owner's note in both windows. |
+| Limits | PASS | The 21st board was refused with an explanation, and deleting one freed a slot. Of 700 rapid requests, 600 were served and 100 were limited. |
+| Security headers | PASS | Sign-in, uploads, stored images, live sync, and both exports worked under the content security policy. |
+| Offline and conflicts | PASS | An offline save offered a retry and reached the teammate after reconnecting. A same-note conflict kept the first save. |
+| Existing features | PASS | Every drawing tool, styling, transforms, clipboard, images, emoji, charts, exports, sharing roles, paging, and the phone layout. |
+| Accessibility | PASS | axe-core reported no violations on the landing, sign-in, reset, dashboard, and editor screens. Contrast inside some board artwork needs a manual look. |

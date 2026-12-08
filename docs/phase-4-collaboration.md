@@ -8,3 +8,11 @@
 | Enforce role changes | Demotion blocks writes and uploads while retaining viewing access. Revocation removes the board and closes its realtime session. |
 
 The share dialog grants access to a verified sign-in email and provides the board link. The link can be delivered through an existing team channel. Email delivery is outside the demo. The live showcase uses synthetic identities and an isolated local database.
+
+## Undo with several editors
+
+Undo and redo only affect your own edits. When a teammate's change arrives, each history step is carried over it. If you both changed the same item, their version stays and that step is skipped.
+
+## Deleting a board
+
+Only the owner can delete a board, from the dashboard. It closes immediately for anyone who has it open. Stored images are removed about five minutes later, once any signed upload links have expired.

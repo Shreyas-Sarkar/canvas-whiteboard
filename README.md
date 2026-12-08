@@ -21,7 +21,28 @@ With Chrome and the Postgres command-line tools installed, run `npm run build &&
 
 ## Neon setup
 
-The linked Neon branch is described in the local `.neon` configuration. From a linked checkout with the Neon CLI authenticated, run `neon deploy` to apply [neon.ts](neon.ts) and pull its environment variables. Add the app origin to Neon Auth's trusted domains. On the private `uploads` bucket, allow browser `PUT` requests with the `Content-Type` header from that same origin. The Express server applies the database migrations at startup. Use a dedicated development branch when testing against a project with real accounts or boards.
+The linked Neon branch is described in the local `.neon` configuration. From a linked checkout with the Neon CLI authenticated, run `neon deploy` to apply [neon.ts](neon.ts) and pull its environment variables. Add the app origin to Neon Auth's trusted domains. On the private `uploads` bucket, allow browser `PUT` requests with the `Content-Type` header from that same origin. The Express server applies the database migrations at startup. 
+### Development and production branches
+
+Local work uses the Neon `development` branch, which has its own database, accounts, and files. Switch with `neon checkout development && neon env pull`. The live and media suites refuse to run against `production`.
+
+### Limits
+
+| Variable | Default | Protects |
+| --- | --- | --- |
+| `MAX_BOARDS_PER_USER` | 20 | Boards one account can own. Deleting a board frees a slot. |
+| `MAX_BOARDS_PER_PROJECT` | 150 | Boards across the whole app |
+| `MAX_REQUESTS_PER_MINUTE` | 600 | API requests per account |
+| `MAX_CHANGES_PER_TEN_MINUTES` | 60 | Board creation, invites, and upload starts per account |
+
+Request counts are held in memory, which suits the single free instance this app targets.
+
+### Before the first deployment
+
+- Set the production Neon values in Render. They differ from the development ones.
+- Add the Render URL to Neon Auth's trusted domains and to the production bucket's CORS rules.
+- On the production branch, run `neon neon-auth config email-password update --revoke-sessions-on-password-reset --branch production` so a reset signs out old sessions.
+- Neon's shared email sender suits a demo. Configure custom SMTP before inviting real users.
 
 ## Source layout
 
@@ -34,6 +55,7 @@ The linked Neon branch is described in the local `.neon` configuration. From a l
 | `apps/api/db/migrations/` | Postgres schema |
 | `tests/integration/` | Local Postgres and JWT authorization tests |
 | `packages/board-elements/` | Element validation and legacy note conversion shared by web and API |
+| `.github/workflows/ci.yml` | Build, integration, and local browser suites on each push |
 | `tests/e2e/` | Chrome editing journey and Neon smoke test |
 
 `npm run build` writes the React build to `dist`. `npm start` serves it alongside the API.
@@ -45,6 +67,7 @@ The linked Neon branch is described in the local `.neon` configuration. From a l
 - `npm run build && npm run test:media` uses the same local database and signed test sessions, plus the private Neon `uploads` bucket. The fixture needs port 4173 free and the corresponding `http://localhost:4173` bucket CORS rule. It uploads PNG, JPEG, and WebP images, checks access controls, exercises emoji and all four chart types, opens both exports offline, then deletes its own storage objects.
 - `npm run build && npm run test:collaboration` uses two isolated Chrome sessions with real Express, Socket.IO, and PostgreSQL. It verifies the public entry, invite roles, concurrent saves, live cursors, shared media and exports, rejoining, and access revocation.
 - `npm run build && npm run test:invite` uses Chrome with simulated Neon Auth responses to verify that invited users return to the shared board after sign-up, sign-in, and email verification.
+- `npm run build && npm run test:invite` also covers resetting a forgotten password.
 - `npm run test:live` requires Chrome and the running Neon-backed app. It creates a synthetic account, board, sticky note, and PNG on the configured branch and verifies sign-up, sign-in, reload, dashboard preview, and private image access. Those records remain on the branch.
 
 See the [product brief](PRODUCT.md), [phased build plan](docs/build-plan.md), [Phase 2 editing](docs/phase-2-editing.md), [Phase 3 media](docs/phase-3-media.md), and [Phase 4 collaboration](docs/phase-4-collaboration.md) for scope. AI follows the non-AI release.
