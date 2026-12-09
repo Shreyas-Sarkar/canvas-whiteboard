@@ -358,6 +358,7 @@ export default function Editor({
 
   return (
     <main className="editor">
+      <h1 className="visually-hidden">{sample ? 'Sample board' : 'Board editor'}</h1>
       <header>
         <Brand />
         <span className="divider" />
