@@ -94,8 +94,8 @@ function ExportBackground({ background, bounds }) {
           <defs>
             <pattern id="board-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
               {background === 'grid'
-                ? <path d="M0 0h20v1H1v19H0Z" fill="#e4eae5" />
-                : <circle cx="10" cy="10" r=".8" fill="#dce4dd" />}
+                ? <path d="M0 0h20v1H1v19H0Z" fill="#e6e8ed" />
+                : <circle cx="10" cy="10" r=".8" fill="#cfd3dc" />}
             </pattern>
           </defs>
           <rect {...area} fill="url(#board-pattern)" />

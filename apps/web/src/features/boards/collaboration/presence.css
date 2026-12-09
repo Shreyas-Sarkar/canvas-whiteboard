@@ -22,20 +22,20 @@
 }
 
 .boardPresenceExtra {
-  background: #ddefdf;
-  color: #252e29;
+  background: var(--line);
+  color: var(--ink);
 }
 
 .boardPresenceDot {
   width: 9px;
   height: 9px;
-  border: 1px solid #a8b5ab;
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
 }
 
 .boardPresenceDot[data-connected="true"] {
-  border-color: #276d4c;
-  background: #276d4c;
+  border-color: var(--ink);
+  background: var(--ink);
 }
 
 .boardPresenceDot[data-stale="true"] {

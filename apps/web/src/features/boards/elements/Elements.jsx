@@ -144,7 +144,7 @@ function WrittenElement({ element }) {
 
   return (
     <>
-      {isSticky && hasFill && <rect x="2" y="3" width={w} height={h} fill="#253724" opacity=".09" />}
+      {isSticky && hasFill && <rect x="2" y="3" width={w} height={h} fill="#16181d" opacity=".09" />}
       {hasFill && <rect width={w} height={h} fill={fill} />}
       <svg width={w} height={h} overflow="hidden">
         <text fill={stroke} fontSize={fontSize} fontFamily={hand ? 'Caveat,cursive' : "'DM Sans',sans-serif"}
@@ -172,7 +172,7 @@ function ElementArtwork({ element, assets }) {
     const url = assets?.[element.assetId];
     if (url) return <image href={url} width={element.w} height={element.h}
       aria-label="Uploaded image" referrerPolicy="no-referrer" />;
-    return <rect width={element.w} height={element.h} fill="#eff2ef" aria-label="Image unavailable" />;
+    return <rect width={element.w} height={element.h} fill="#f0f1f4" aria-label="Image unavailable" />;
   }
   return <Shape element={element} />;
 }

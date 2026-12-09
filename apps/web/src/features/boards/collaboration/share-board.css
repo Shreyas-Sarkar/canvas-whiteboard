@@ -8,15 +8,15 @@
   width: min(480px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
   padding: 24px;
-  border: 1px solid #dfe4df;
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: #fff;
-  color: #252e29;
-  box-shadow: 0 6px 22px #223c2a20;
+  color: var(--ink);
+  box-shadow: 0 6px 22px #16181d26;
 }
 
 .board-share-dialog::backdrop {
-  background: #17282038;
+  background: #16181d59;
 }
 
 .board-share-heading,
@@ -40,17 +40,17 @@
   height: 34px;
   padding: 0;
   border-color: transparent;
-  color: #536258;
+  color: var(--muted);
 }
 
 .board-share-dialog .board-share-close:hover {
-  background: #edf5ef;
-  color: #205b3f;
+  background: var(--wash);
+  color: var(--ink);
 }
 
 .board-share-dialog .board-share-remove:hover {
   background: #fcf1ee;
-  color: #8b332c;
+  color: var(--danger);
 }
 
 .board-share-form {
@@ -77,15 +77,15 @@
 .board-share-dialog select {
   min-height: 38px;
   padding: 5px 8px;
-  border: 1px solid #cbd4cd;
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: #fff;
-  color: #252e29;
+  color: var(--ink);
   font: 14px 'DM Sans', sans-serif;
 }
 
 .board-share-dialog select:focus-visible {
-  outline: 3px solid #4a8869;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -101,7 +101,7 @@
 .board-share-dialog p,
 .board-share-feedback {
   margin: 0;
-  color: #536258;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -109,7 +109,7 @@
 
 .board-share-access {
   margin-top: 24px;
-  border-top: 1px solid #dfe4df;
+  border-top: 1px solid var(--line);
   padding-top: 16px;
 }
 
@@ -126,7 +126,7 @@
   padding: 3px;
   overflow: auto;
   list-style: none;
-  scrollbar-color: #a6b9ad #f4f8f4;
+  scrollbar-color: var(--line-strong) var(--wash);
 }
 
 .board-share-access li {
@@ -149,25 +149,25 @@
 .board-share-owner {
   grid-column: 2 / -1;
   justify-self: end;
-  border-radius: 20px;
+  border-radius: 10px;
   padding: 4px 9px;
   font-size: 12px;
   font-weight: 600;
-  color: #205b3f;
-  background: #edf5ef;
+  color: var(--ink);
+  background: var(--wash);
 }
 
 .board-share-footer {
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid #dfe4df;
+  border-top: 1px solid var(--line);
 }
 
 .board-share-footer span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #536258;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -184,7 +184,7 @@
 
 .board-share-dialog .board-share-error {
   margin-top: 12px;
-  color: #8b332c;
+  color: var(--danger);
 }
 
 @media (max-width: 650px) {

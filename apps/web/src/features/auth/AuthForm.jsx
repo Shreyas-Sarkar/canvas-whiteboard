@@ -1,6 +1,6 @@
 import React from 'react';
-import { ArrowUpRight, PenLine } from 'lucide-react';
-import Brand from '../../shared/Brand';
+import { ArrowUpRight } from 'lucide-react';
+import Brand, { Mark } from '../../shared/Brand';
 import './auth.css';
 
 export default function AuthForm({
@@ -15,7 +15,7 @@ export default function AuthForm({
     <main>
       <header><Brand /><span className="spacer" /><a href="/sample">Explore sample <ArrowUpRight size={15} /></a></header>
       <form className="authForm" onSubmit={submit}>
-        <PenLine className="stamp" />
+        <Mark className="stamp" />
         {verificationEmail ? (
           <>
             <h1>Verify your email</h1>

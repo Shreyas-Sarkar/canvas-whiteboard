@@ -49,17 +49,17 @@ function NumericChart({ chart, top }) {
     <>
       {ticks.map(value => (
         <g key={value}>
-          <line x1={left} y1={y(value)} x2={right} y2={y(value)} stroke={value === 0 ? '#94a39a' : '#e3e9e4'} />
-          <text x={left - 7} y={y(value) + 4} textAnchor="end" fontSize="11" fill="#536258">
+          <line x1={left} y1={y(value)} x2={right} y2={y(value)} stroke={value === 0 ? '#9aa1b0' : '#e6e8ed'} />
+          <text x={left - 7} y={y(value) + 4} textAnchor="end" fontSize="11" fill="#565b66">
             {numberLabel(value)}
           </text>
         </g>
       ))}
-      <path d={`M${left} ${top}V${bottom}H${right}`} stroke="#94a39a" fill="none" />
+      <path d={`M${left} ${top}V${bottom}H${right}`} stroke="#9aa1b0" fill="none" />
       {type === 'line' && rows.length > 1 && (
         <polyline
           points={rows.map(({ value }, index) => `${x(index)},${y(value)}`).join(' ')}
-          fill="none" stroke="#364a40" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
+          fill="none" stroke="#30343d" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
         />
       )}
       {rows.map(({ label, value, color }, index) => (
@@ -71,7 +71,7 @@ function NumericChart({ chart, top }) {
           ) : (
             <circle cx={x(index)} cy={y(value)} r="4.2" fill={color} stroke="#fff" strokeWidth="1.3" />
           )}
-          <text x={x(index)} y={bottom + 17} textAnchor={crowded ? 'end' : 'middle'} fontSize="11" fill="#536258"
+          <text x={x(index)} y={bottom + 17} textAnchor={crowded ? 'end' : 'middle'} fontSize="11" fill="#565b66"
             transform={crowded ? `rotate(-48 ${x(index)} ${bottom + 17})` : undefined}>
             {fitLabel(label, crowded ? 57 : cell - 7, 11)}
           </text>
@@ -114,10 +114,10 @@ function RadialChart({ chart, top }) {
                 stroke={donut ? color : undefined} strokeWidth={donut ? strokeWidth : undefined} />
             ))}
             <rect x="225" y={legendTop + index * lineHeight - 4.5} width="9" height="9" rx="2" fill={color} />
-            <text x="242" y={legendTop + index * lineHeight + 4} fontSize="12" fill="#303c36">
+            <text x="242" y={legendTop + index * lineHeight + 4} fontSize="12" fill="#16181d">
               {fitLabel(label, 98, 12)}
             </text>
-            <text x={width - 18} y={legendTop + index * lineHeight + 4} textAnchor="end" fontSize="11" fill="#536258">
+            <text x={width - 18} y={legendTop + index * lineHeight + 4} textAnchor="end" fontSize="11" fill="#565b66">
               {numberLabel(value)}
             </text>
           </g>
@@ -136,8 +136,8 @@ export function ChartArtwork({ element }) {
     <svg width={w} height={h} viewBox={`0 0 ${width} ${height}`} role="img"
       aria-label={title ? `${chartLabel}: ${title}` : chartLabel} fontFamily={fontFamily}>
       <desc>{rows.map(({ label, value }) => `${label}: ${value}`).join(', ')}</desc>
-      <rect x=".5" y=".5" width={width - 1} height={height - 1} rx="10" fill="#fff" stroke="#dfe4df" />
-      {title.trim() && <text x="18" y="29" fill="#252e29" fontSize="17" fontWeight="700">{fitLabel(title, width - 36, 17)}</text>}
+      <rect x=".5" y=".5" width={width - 1} height={height - 1} rx="10" fill="#fff" stroke="#e3e5ea" />
+      {title.trim() && <text x="18" y="29" fill="#16181d" fontSize="17" fontWeight="700">{fitLabel(title, width - 36, 17)}</text>}
       {type === 'bar' || type === 'line' ? <NumericChart chart={chart} top={top} /> : <RadialChart chart={chart} top={top} />}
     </svg>
   );

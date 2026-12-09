@@ -2,16 +2,17 @@
 name: Canvas
 description: A quiet whiteboard workspace with expressive, handwritten boards.
 colors:
-  primary: "#276d4c"
-  primary-hover: "#205b3f"
-  focus: "#4a8869"
-  ink: "#252e29"
-  muted: "#536258"
+  primary: "#16181d"
+  primary-hover: "#30343d"
+  focus: "#ff4a26"
+  ink: "#16181d"
+  accent: "#ff4a26"
+  muted: "#565b66"
   paper: "#ffffff"
-  workspace: "#f8f9fa"
-  control-line: "#dfe4df"
-  canvas-dots: "#dce4dd"
-  preview: "#f4f8f4"
+  workspace: "#f5f6f8"
+  control-line: "#e3e5ea"
+  canvas-dots: "#cfd3dc"
+  preview: "#f5f6f8"
   board-ink: "#303c36"
   sticky: "#fff0b8"
   discover: "#e2ecff"
@@ -22,7 +23,7 @@ colors:
   create-ink: "#76539c"
   return: "#ddefdf"
   return-ink: "#39764f"
-  error: "#8b332c"
+  error: "#a3261f"
 typography:
   display:
     fontFamily: "Caveat, cursive"
@@ -51,7 +52,7 @@ rounded:
   card: "10px"
   floating: "12px"
   form: "14px"
-  pill: "20px"
+  button: "10px"
 spacing:
   label-gap: "6px"
   control-gap: "7px"
@@ -63,7 +64,7 @@ components:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.paper}"
     typography: "{typography.label}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.button}"
     padding: "9px 16px"
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
@@ -109,17 +110,19 @@ components:
 
 **Creative North Star: "The shared sketchbook"**
 
-White surfaces and forest-green controls frame a large, dotted drawing area. Handwritten diagrams carry the color and personality. The board library uses SVG previews of saved content so teammates can recognize their work at a glance.
+White surfaces and near-black controls frame a large, dotted drawing area. One marker orange is used the way a pen is: for marks, selection, and focus. Handwritten diagrams carry the color and personality. The board library uses SVG previews of saved content so teammates can recognize their work at a glance.
 
 **Key Characteristics:**
 
-- White controls with green for primary actions and the active tool.
+- White controls with near-black primary actions and active tool.
+- A logo drawn in one pen stroke: it writes a C and keeps going. It also works as the favicon.
+- A home page whose hero is a real, playable board built from the editor's own code.
 - Handwritten SVG artwork with named pastel stages, arrows, and notes.
 - A focused opening view on phones, with pan and Fit available throughout.
 
 ## Colors
 
-Green identifies forward actions and the active tool. Light dots and fine neutral borders mark the canvas and controls. Dark ink anchors interface text and handwritten content. Blue, amber, lavender, and green pair light tints with stronger ink to group the four sample stages. The stage names and arrows also convey sequence. Warm yellow marks editable sticky notes.
+Near-black identifies forward actions and the active tool. Marker orange (`--accent`) draws the logo, underlines, selection boxes, and focus rings. It has 3.3:1 contrast on white, so never use it for small text. Light dots and fine neutral borders mark the canvas and controls. Shared values are CSS variables in `apps/web/src/shared/style.css`. Dark ink anchors interface text and handwritten content. Blue, amber, lavender, and green pair light tints with stronger ink to group the four sample stages. The stage names and arrows also convey sequence. Warm yellow marks editable sticky notes.
 
 ## Typography
 
@@ -127,7 +130,7 @@ DM Sans gives navigation, forms, statuses, and board metadata a consistent readi
 
 ## Layout
 
-The editor fills the viewport with a 60px header and a flexible SVG surface. The tool rail sits at the upper left, zoom controls at the lower right, and the dot pattern repeats every 20px. The board library has a 1180px maximum width and an auto-fitting grid with 230px minimum columns, 16px gaps, and 145px-tall previews. Authentication forms cap at 390px.
+The editor fills the viewport with a 60px header and a flexible SVG surface. The tool rail sits at the upper left, zoom controls at the lower right, and the dot pattern repeats every 20px. The board library has a 1180px maximum width and an auto-filling grid with 250px minimum columns, 16px gaps, and 145px-tall previews. Authentication forms cap at 390px.
 
 At 650px and below, the header is 54px high, the editor keeps the brand mark, and the sample's View only indicator sits below the header. The sample opens on its title and first stage at a readable scale. Drag or pinch to explore and use Fit to see the whole board. Private boards open in view-only mode at this width.
 
@@ -137,16 +140,16 @@ Cards and forms use borders to define edges. A low shadow lifts floating editor 
 
 ## Shapes
 
-Use 6px field corners, 8px utility controls, 10px board cards, and 12px floating controls. Primary actions use a 20px radius. The sample stage cards have rounded corners and a colored header. Sticky notes keep straight paper edges.
+Use 6px field corners, 8px utility controls, 10px board cards, and 12px floating controls. Primary actions use a 10px radius, or 12px on the home page. The sample stage cards have rounded corners and a colored header. Sticky notes keep straight paper edges.
 
 ## Components
 
-- **Buttons.** Use a green pill for the route's primary action. Use outlined white buttons for utility actions. Keyboard focus uses a 3px green outline with a 2px offset.
+- **Buttons.** Use a near-black button for the route's primary action. Use outlined white buttons for utility actions. Keyboard focus uses a 3px orange outline with a 2px offset.
 - **Navigation and status.** Pair the Canvas pen mark with the wordmark or back action as appropriate. Attach the eye icon to the sample's View only label.
 - **Fields.** Place visible labels above bordered email, password, and note fields. Keep note editing in a centered canvas form and show save feedback in the editor.
 - **Board cards.** Render the saved elements, background pattern, and board image above the title, item count, and update date.
-- **Canvas tools.** Group drawing tools in a slim white rail. Fill the active tool in green and expose its pressed state. The lower properties strip shows colors, stroke style, or typography for the active tool or selection. Keep background patterns and undo/redo in the header. The zoom cluster shows the current percentage and fits the board.
-- **Selection.** Use a green outline and white resize and rotate handles. Scale the handles inversely with zoom so they remain easy to grab.
+- **Canvas tools.** Group drawing tools in a slim white rail. Fill the active tool in near-black and expose its pressed state. The lower properties strip shows colors, stroke style, or typography for the active tool or selection. Keep background patterns and undo/redo in the header. The zoom cluster shows the current percentage and fits the board.
+- **Selection.** Use an orange outline and white resize and rotate handles. Scale the handles inversely with zoom so they remain easy to grab.
 
 ## Do's and Don'ts
 

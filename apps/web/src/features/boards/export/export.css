@@ -7,7 +7,7 @@
   gap: 6px;
   min-height: 34px;
   padding: 6px 11px;
-  border-radius: 20px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -15,8 +15,8 @@
 
 .board-export-trigger[aria-expanded="true"],
 .board-export-panel button:hover {
-  color: #205b3f;
-  background: #edf5ef;
+  color: var(--ink);
+  background: var(--wash);
 }
 
 .board-export-trigger[aria-disabled="true"] {
@@ -44,10 +44,10 @@
   display: grid;
   gap: 2px;
   padding: 6px;
-  border: 1px solid #dfe4df;
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 3px 12px #223c2a12;
+  box-shadow: 0 3px 12px #16181d14;
 }
 
 .board-export-panel button {

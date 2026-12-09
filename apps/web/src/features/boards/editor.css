@@ -1,13 +1,13 @@
 .divider {
   height: 21px;
-  border-left: 1px solid #d8dfda;
+  border-left: 1px solid var(--line);
 }
 
 .mode {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #536258;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -47,12 +47,13 @@
   height: 100%;
   touch-action: none;
   display: block;
-  background-image: radial-gradient(#dce4dd .8px,transparent .8px);
+  outline: none;
+  background-image: radial-gradient(#cfd3dc .8px,transparent .8px);
   background-size: 20px 20px;
 }
 
 .canvas:focus-visible {
-  outline: 3px solid #4a8869;
+  outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
 
@@ -63,10 +64,10 @@
   margin: 0;
   transform: translateX(-50%);
   padding: 5px 9px;
-  border: 1px solid #dfe4df;
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: white;
-  color: #252e29;
+  color: var(--ink);
   font-size: 14px;
   opacity: 0;
   pointer-events: none;
@@ -86,16 +87,16 @@
 
 .art {
   font-family: Caveat,cursive;
-  fill: #303c36;
+  fill: var(--ink);
   user-select: none;
 }
 
 .zoom,.noteForm,.hint,.alert {
   position: absolute;
   border-radius: 12px;
-  border: 1px solid #e2e6e1;
+  border: 1px solid var(--line);
   background: white;
-  box-shadow: 0 3px 12px #223c2a12;
+  box-shadow: 0 3px 12px #16181d14;
 }
 
 .zoom button {
@@ -170,7 +171,7 @@
     gap: 4px;
     padding: 4px 7px;
     border-radius: 8px;
-    border: 1px solid #e2e6e1;
+    border: 1px solid var(--line);
     background: white;
     font-size: 11px;
   }
@@ -190,8 +191,8 @@
 }
 
 .canvas.pattern-grid {
-  background-image: linear-gradient(to right, #e4eae5 1px, transparent 1px),
-    linear-gradient(to bottom, #e4eae5 1px, transparent 1px);
+  background-image: linear-gradient(to right, #e6e8ed 1px, transparent 1px),
+    linear-gradient(to bottom, #e6e8ed 1px, transparent 1px);
 }
 
 .canvas.pattern-plain {
@@ -206,7 +207,7 @@
 .selection > path,
 .selection > circle,
 .marquee {
-  stroke: #276d4c;
+  stroke: var(--accent);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
   fill: none;
@@ -225,7 +226,7 @@
 }
 
 .marquee {
-  fill: #276d4c1a;
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
   stroke-dasharray: 4 3;
 }
 

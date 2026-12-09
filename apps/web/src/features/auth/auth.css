@@ -1,12 +1,17 @@
+main:has(> .authForm) {
+  min-height: 100dvh;
+  background: #fff radial-gradient(#cfd3dc 1px, transparent 1px) 50% 0 / 22px 22px;
+}
+
 .authForm {
-  padding: 24px;
+  padding: 28px;
 }
 
 .authForm {
   background: white;
   width: min(390px,92vw);
   margin: 10vh auto;
-  border: 1px solid #e0e6e2;
+  border: 1px solid var(--line);
   border-radius: 14px;
 }
 
