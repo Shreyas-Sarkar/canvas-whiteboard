@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - run: npm run test:landing
       - run: npm run test:invite
       - run: npm run test:editing
       - run: npm run test:collaboration

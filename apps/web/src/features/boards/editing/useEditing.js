@@ -19,7 +19,7 @@ function drawingSnapshot({ elements, background }) {
   return { elements, background };
 }
 
-export function useEditing({ draft, setDraft, tool, setTool, enabled, zoom, assets, resolveAsset, onClipboardError, onPlace, onEditChart }) {
+export function useEditing({ draft, setDraft, tool, setTool, enabled, keyboard = true, zoom, assets, resolveAsset, onClipboardError, onPlace, onEditChart }) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [styleByTool, setStyleByTool] = useState({});
   const [past, setPast] = useState([]);
@@ -279,7 +279,7 @@ export function useEditing({ draft, setDraft, tool, setTool, enabled, zoom, asse
   }
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !keyboard) return;
     function keydown(event) {
       if (event.defaultPrevented || isInput(event.target) || event.target.closest?.('dialog')) return;
       const key = event.key.toLowerCase();

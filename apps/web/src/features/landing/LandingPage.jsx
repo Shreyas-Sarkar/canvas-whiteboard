@@ -1,149 +1,122 @@
-import React, { useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Download, Maximize, Minus, Plus, SquarePen, Users } from 'lucide-react';
-import { Artwork } from '../boards/Artwork';
-import Brand from '../../shared/Brand';
+import React, { useSyncExternalStore, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import Elements from '../boards/elements/Elements';
+import Brand, { accent, Mark } from '../../shared/Brand';
+import { PlayBoard } from './PlayBoard';
 import './landing.css';
 
-function SamplePreview() {
-  const [zoom, setZoom] = useState(() => matchMedia('(max-width: 650px)').matches ? 1 : 0);
-  const viewport = useRef(null);
-  const drag = useRef(null);
+const chartTypes = ['Bar', 'Line', 'Pie', 'Donut'];
 
-  function startPan(event) {
-    if (event.pointerType !== 'mouse' || event.button !== 0 || zoom === 0) return;
-    const surface = event.currentTarget;
-    drag.current = {
-      x: event.clientX,
-      y: event.clientY,
-      left: surface.scrollLeft,
-      top: surface.scrollTop,
-    };
-    surface.setPointerCapture(event.pointerId);
-  }
+function shape(id, type, x, y, w, h, data) {
+  return { id, type, x, y, w, h, rotation: 0, stroke: '#16181d', fill: 'none', strokeWidth: 2, sketch: false, ...data };
+}
 
-  function pan(event) {
-    if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    const { x, y, left, top } = drag.current;
-    event.currentTarget.scrollTo(left + x - event.clientX, top + y - event.clientY);
-  }
-
-  function setPreviewZoom(value) {
-    setZoom(value);
-    if (value === 0) viewport.current.scrollTo(0, 0);
-  }
-
+function ChartCell() {
+  const [type, setType] = useState('Bar');
+  const [friday, setFriday] = useState(62);
+  const rows = [['Mon', 12, '#c9cdd6'], ['Tue', 19, '#9aa1b0'], ['Wed', 31, '#6b7280'], ['Thu', 54, '#16181d'], ['Fri', friday, accent]]
+    .map(([label, value, color]) => ({ label, value, color }));
   return (
-    <figure className="landing-preview" aria-labelledby="landing-preview-title">
-      <figcaption className="landing-preview-header">
-        <span id="landing-preview-title"><SquarePen size={16} aria-hidden="true" /> Sample board</span>
-        <a href="/sample">Open full sample <ArrowUpRight size={16} aria-hidden="true" /></a>
-      </figcaption>
-      <div
-        className="landing-preview-canvas"
-        data-zoom={zoom}
-        ref={viewport}
-        role="region"
-        aria-label="Scrollable board preview"
-        tabIndex={0}
-        onPointerDown={startPan}
-        onPointerMove={pan}
-        onLostPointerCapture={() => { drag.current = null; }}
-      >
-        <svg viewBox="0 0 952 552" role="img" aria-label="First-run onboarding, a sample journey map from a first visit to a first saved idea">
-          <Artwork />
-        </svg>
-      </div>
-      <div className="landing-preview-footer">
-        <p>View only</p>
-        <div className="landing-preview-controls" role="group" aria-label="Preview zoom">
-          <button type="button" aria-label="Zoom out" title="Zoom out" disabled={zoom === 0} onClick={() => setPreviewZoom(zoom - 1)}><Minus size={18} aria-hidden="true" /></button>
-          <button type="button" aria-label="Zoom in" title="Zoom in" disabled={zoom === 2} onClick={() => setPreviewZoom(zoom + 1)}><Plus size={18} aria-hidden="true" /></button>
-          <button type="button" aria-label="Fit board" title="Fit board" onClick={() => setPreviewZoom(0)}><Maximize size={16} aria-hidden="true" /> Fit</button>
+    <article className="cell cell-chart">
+      <div className="cell-copy">
+        <h3>Charts live on the board</h3>
+        <p>Type in your numbers and the chart redraws. No spreadsheet, no screenshots.</p>
+        <div className="cell-controls">
+          <div className="segments" role="group" aria-label="Chart type">
+            {chartTypes.map(value => <button key={value} type="button" aria-pressed={type === value} onClick={() => setType(value)}>{value}</button>)}
+          </div>
+          <label className="slider">Friday <input type="range" min="5" max="90" value={friday} onChange={event => setFriday(Number(event.target.value))} /> <output>{friday}</output></label>
         </div>
       </div>
-    </figure>
+      <svg viewBox="0 0 460 320" role="img" aria-label={`${type} chart of signups by day`}>
+        <Elements elements={[shape('landing-chart', 'chart', 0, 0, 460, 320, { chart: { type: type.toLowerCase(), title: 'Signups', rows } })]} />
+      </svg>
+    </article>
   );
 }
 
-function Workflow() {
+function SketchCell() {
+  const [sketch, setSketch] = useState(true);
+  const font = sketch ? 'hand' : 'sans';
+  const text = (id, x, y, w, value) => shape(id, 'text', x, y, w, 30, { text: value, font, fontSize: sketch ? 24 : 17 });
   return (
-    <section className="landing-workflow" id="how-it-works" aria-labelledby="landing-workflow-title">
-      <div className="landing-container landing-workflow-layout">
-        <h2 id="landing-workflow-title">From blank canvas to <span>shipped idea.</span></h2>
-        <ol className="landing-steps" role="list">
-          <li>
-            <div className="landing-step-copy">
-              <h3>Open a canvas</h3>
-              <p>Start with a private board. Drop in a sticky note to capture the first question.</p>
-            </div>
-            <div className="landing-step-art landing-step-notes" aria-hidden="true">
-              <span>How do people get started?</span>
-              <span>What comes next?</span>
-            </div>
-          </li>
-          <li>
-            <div className="landing-step-copy">
-              <h3>Map it out</h3>
-              <p>Organize your notes, connect the steps with arrows, and add an image or chart for context.</p>
-            </div>
-            <div className="landing-step-art landing-step-flow" aria-hidden="true">
-              <span>Sign up</span>
-              <ArrowRight size={16} />
-              <span>First board</span>
-              <ArrowRight size={16} />
-              <span>Save an idea</span>
-            </div>
-          </li>
-          <li>
-            <div className="landing-step-copy">
-              <h3>Share &amp; ship</h3>
-              <p>Invite teammates to edit or view. Export the finished board as a PNG or SVG.</p>
-            </div>
-            <div className="landing-step-art landing-step-share" aria-hidden="true">
-              <span><Users size={17} /> Editor <span className="landing-step-art-divider">/</span> Viewer</span>
-              <span><Download size={17} /> PNG <span className="landing-step-art-divider">/</span> SVG</span>
-            </div>
-          </li>
-        </ol>
+    <article className="cell cell-sketch">
+      <svg viewBox="0 0 320 130" role="img" aria-label="An idea box with an arrow to a decision diamond">
+        <Elements elements={[
+          shape('landing-idea', 'rect', 8, 34, 104, 60, { fill: '#ffe58a', sketch }), text('landing-idea-text', 38, 50, 60, 'Idea'),
+          shape('landing-arrow', 'arrow', 124, 64, 62, 1, { stroke: accent, sketch, strokeWidth: 3, points: [{ x: 0, y: 0 }, { x: 1, y: 0 }] }),
+          shape('landing-decision', 'diamond', 196, 8, 116, 112, { fill: '#cfe0ff', sketch }), text('landing-decision-text', 232, 50, 60, 'Ship?'),
+        ]} />
+      </svg>
+      <h3>Rough when thinking, tidy when sharing</h3>
+      <div className="segments" role="group" aria-label="Drawing style">
+        <button type="button" aria-pressed={sketch} onClick={() => setSketch(true)}>Rough</button>
+        <button type="button" aria-pressed={!sketch} onClick={() => setSketch(false)}>Tidy</button>
       </div>
-    </section>
+    </article>
   );
+}
+
+function useMedia(query) {
+  return useSyncExternalStore(notify => {
+    const media = matchMedia(query);
+    media.addEventListener('change', notify);
+    return () => media.removeEventListener('change', notify);
+  }, () => matchMedia(query).matches);
 }
 
 export function LandingPage() {
+  // The board needs side room for its notes, so it switches to the narrow arrangement sooner.
+  const compact = useMedia('(max-width: 900px)');
+  const pitch = (
+    <div className="hero-pitch">
+      <h1>A whiteboard for <span>working things out.
+        <svg className="hero-line" viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M6 22C120 8 250 6 372 10C450 12 530 14 594 10C500 15 400 20 318 29" pathLength="1" />
+        </svg>
+      </span></h1>
+      <div>
+        <p>Sketch the flow, drop in the numbers, and sort it out with your team on one live board.</p>
+        <div className="hero-actions">
+          <a className="cta" href="/signup">Create a board <ArrowRight size={18} aria-hidden="true" /></a>
+          <a className="cta-quiet" href="/sample">Explore the sample</a>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="landing">
-      <header className="landing-header">
-        <nav className="landing-container" aria-label="Main navigation">
+    <div className="home">
+      <header className="home-header">
+        <nav aria-label="Main navigation">
           <Brand />
-          <div className="landing-nav-links">
-            <a className="landing-workflow-link" href="#how-it-works">How it works</a>
-            <a href="/login">Sign in</a>
-          </div>
+          <a href="/login">Sign in</a>
         </nav>
       </header>
       <main>
-        <section className="landing-hero landing-container" aria-labelledby="landing-title">
-          <h1 id="landing-title">A whiteboard for<br /> <span>working things out.</span></h1>
-          <p>Sketch a flow, collect notes, and invite your team to work on the same board.</p>
-          <div className="landing-actions">
-            <a className="primary" href="/signup">Create a board <ArrowRight size={18} aria-hidden="true" /></a>
-            <a className="landing-secondary" href="/sample">Explore the sample</a>
-          </div>
-          <SamplePreview />
+        <section className="hero">
+          <PlayBoard key={String(compact)} compact={compact}>{pitch}</PlayBoard>
         </section>
-        <Workflow />
+        <section className="features" aria-labelledby="features-title">
+          <h2 id="features-title">Everything the conversation needs, on one surface.</h2>
+          <div className="cells">
+            <ChartCell />
+            <SketchCell />
+            <article className="cell cell-share">
+              <h3>Bring people in, take the board out</h3>
+              <p>Invite teammates as editors or viewers and change your mind any time. Export the whole board as PNG or SVG.</p>
+            </article>
+          </div>
+        </section>
+        <section className="closing">
+          <Mark />
+          <h2>Got something to work out?</h2>
+          <a className="cta" href="/signup">Create a board <ArrowRight size={18} aria-hidden="true" /></a>
+        </section>
       </main>
-      <footer className="landing-footer">
-        <div className="landing-container landing-footer-layout">
-          <Brand />
-          <nav aria-label="Footer navigation">
-            <a href="/sample">Sample board</a>
-            <a href="#how-it-works">How it works</a>
-            <a href="/login">Sign in</a>
-          </nav>
-          <a className="landing-footer-action" href="/signup">Start a board <ArrowUpRight size={17} aria-hidden="true" /></a>
-        </div>
+      <footer className="home-footer">
+        <span>Canvas</span>
+        <nav aria-label="Footer navigation"><a href="/sample">Sample board</a><a href="/login">Sign in</a></nav>
       </footer>
     </div>
   );

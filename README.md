@@ -67,6 +67,7 @@ Request counts are held in memory, which suits the single free instance this app
 - `npm run build && npm run test:media` uses the same local database and signed test sessions, plus the private Neon `uploads` bucket. The fixture needs port 4173 free and the corresponding `http://localhost:4173` bucket CORS rule. It uploads PNG, JPEG, and WebP images, checks access controls, exercises emoji and all four chart types, opens both exports offline, then deletes its own storage objects.
 - `npm run build && npm run test:collaboration` uses two isolated Chrome sessions with real Express, Socket.IO, and PostgreSQL. It verifies the public entry, invite roles, concurrent saves, live cursors, shared media and exports, rejoining, and access revocation.
 - `npm run build && npm run test:invite` uses Chrome with simulated Neon Auth responses to verify that invited users return to the shared board after sign-up, sign-in, and email verification.
+- `npm run build && npm run test:landing` plays with the home page board using a mouse and touch, with no database or account.
 - `npm run build && npm run test:invite` also covers resetting a forgotten password.
 - `npm run test:live` requires Chrome and the running Neon-backed app. It creates a synthetic account, board, sticky note, and PNG on the configured branch and verifies sign-up, sign-in, reload, dashboard preview, and private image access. Those records remain on the branch.
 
