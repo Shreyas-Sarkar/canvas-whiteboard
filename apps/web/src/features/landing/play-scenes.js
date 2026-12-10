@@ -1,27 +1,13 @@
 // Starting artwork and teammate scripts for the playable home page board.
 // Coordinates are measured from the horizontal centre of the board.
-const ink = '#16181d';
+import * as compose from '../boards/elements/compose.js';
 
-function item(id, type, x, y, w, h, data = {}) {
-  return { id: `00000000-0000-4000-8000-0000000000${id}`, type, x, y, w, h, rotation: 0, stroke: ink, fill: 'none', strokeWidth: 2, sketch: false, ...data };
-}
-const note = (id, x, y, text, fill, rotation = 0, size = [150, 104]) =>
-  item(id, 'sticky', x, y, ...size, { text, fill, font: 'hand', fontSize: 22, strokeWidth: 1, rotation });
-const label = (id, x, y, text, fontSize = 22, w = 220) => item(id, 'text', x, y, w, fontSize * 1.5, { text, font: 'hand', fontSize });
-const box = (id, x, y, fill, w = 124, h = 56) => item(id, 'rect', x, y, w, h, { fill, sketch: true });
-const arrow = (id, x1, y1, x2, y2, stroke = ink) => item(id, 'arrow', Math.min(x1, x2), Math.min(y1, y2), Math.max(1, Math.abs(x2 - x1)), Math.max(1, Math.abs(y2 - y1)), {
-  stroke, sketch: true,
-  points: [{ x: x1 <= x2 ? 0 : 1, y: y1 <= y2 ? 0 : 1 }, { x: x1 <= x2 ? 1 : 0, y: y1 <= y2 ? 1 : 0 }],
-});
-const chart = (id, x, y, w, h, type, accent) => item(id, 'chart', x, y, w, h, {
-  chart: { type, title: 'Signups this week', rows: [['Mon', 12], ['Tue', 19], ['Wed', 31], ['Thu', 54]].map(([name, value], index) => ({ label: name, value, color: index === 3 ? accent : '#c9cdd6' })) },
-});
-
-const yellow = '#ffe58a';
-const mint = '#c9f0d8';
-const sky = '#cfe0ff';
-const rose = '#ffd3dc';
 export const noteId = number => `00000000-0000-4000-8000-0000000000${number}`;
+const withId = build => (number, ...rest) => build(noteId(number), ...rest);
+const [note, label, box, arrow] = [compose.note, compose.label, compose.box, compose.arrow].map(withId);
+const { yellow, mint, sky, rose } = compose.paper;
+const chart = (number, x, y, w, h, type, accent) => compose.chart(noteId(number), x, y, w, h, type, 'Signups this week',
+  [['Mon', 12, '#c9cdd6'], ['Tue', 19, '#c9cdd6'], ['Wed', 31, '#c9cdd6'], ['Thu', 54, accent]]);
 
 export const scenes = {
   wide: {
@@ -60,5 +46,5 @@ export const scenes = {
 };
 
 export function writtenItem({ id, x, y, w, h, fill, type = 'sticky' }) {
-  return item(id, type, x, y, w, h, { text: '', fill, font: 'hand', fontSize: type === 'text' ? 28 : 22, strokeWidth: 1 });
+  return compose.item(noteId(id), type, x, y, w, h, { text: '', fill, font: 'hand', fontSize: type === 'text' ? 28 : 22, strokeWidth: 1 });
 }

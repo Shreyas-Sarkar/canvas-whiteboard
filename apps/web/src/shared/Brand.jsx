@@ -1,6 +1,5 @@
 import React from 'react';
-
-export const accent = '#ff4a26';
+import { accent } from './accent.js';
 
 // One pen stroke that writes a C and keeps going.
 export function Mark(props) {
@@ -14,6 +13,17 @@ export function Mark(props) {
   );
 }
 
-export default function Brand() {
-  return <a className="brand" href="/" aria-label="Canvas home"><Mark />Canvas</a>;
+// Remembers that this browser has signed in, so public pages can link back to the boards without a request.
+const signedInKey = 'canvas.signed-in';
+export const wasSignedIn = () => { try { return localStorage.getItem(signedInKey) === '1'; } catch { return false; } };
+export function rememberSignIn(signedIn) {
+  try {
+    if (signedIn) localStorage.setItem(signedInKey, '1');
+    else localStorage.removeItem(signedInKey);
+  } catch { /* Storage can be blocked. The links still work. */ }
+}
+
+export default function Brand({ home = false }) {
+  const inApp = !home && wasSignedIn();
+  return <a className="brand" href={inApp ? '/boards' : '/'} aria-label={inApp ? 'Canvas, your whiteboards' : 'Canvas home'}><Mark />Canvas</a>;
 }

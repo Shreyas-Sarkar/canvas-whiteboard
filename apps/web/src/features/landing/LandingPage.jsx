@@ -1,7 +1,8 @@
 import React, { useSyncExternalStore, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import Elements from '../boards/elements/Elements';
-import Brand, { accent, Mark } from '../../shared/Brand';
+import { accent } from '../../shared/accent';
+import Brand, { Mark, wasSignedIn } from '../../shared/Brand';
 import { PlayBoard } from './PlayBoard';
 import './landing.css';
 
@@ -68,6 +69,8 @@ function useMedia(query) {
 export function LandingPage() {
   // The board needs side room for its notes, so it switches to the narrow arrangement sooner.
   const compact = useMedia('(max-width: 900px)');
+  const [signedIn] = useState(wasSignedIn);
+  const start = signedIn ? '/new' : '/signup';
   const pitch = (
     <div className="hero-pitch">
       <h1>A whiteboard for <span>working things out.
@@ -78,7 +81,7 @@ export function LandingPage() {
       <div>
         <p>Sketch the flow, drop in the numbers, and sort it out with your team on one live board.</p>
         <div className="hero-actions">
-          <a className="cta" href="/signup">Create a board <ArrowRight size={18} aria-hidden="true" /></a>
+          <a className="cta" href={start}>Create a board <ArrowRight size={18} aria-hidden="true" /></a>
           <a className="cta-quiet" href="/sample">Explore the sample</a>
         </div>
       </div>
@@ -89,8 +92,8 @@ export function LandingPage() {
     <div className="home">
       <header className="home-header">
         <nav aria-label="Main navigation">
-          <Brand />
-          <a href="/login">Sign in</a>
+          <Brand home />
+          {signedIn ? <a href="/boards">Your boards</a> : <a href="/login">Sign in</a>}
         </nav>
       </header>
       <main>
@@ -111,12 +114,12 @@ export function LandingPage() {
         <section className="closing">
           <Mark />
           <h2>Got something to work out?</h2>
-          <a className="cta" href="/signup">Create a board <ArrowRight size={18} aria-hidden="true" /></a>
+          <a className="cta" href={start}>Create a board <ArrowRight size={18} aria-hidden="true" /></a>
         </section>
       </main>
       <footer className="home-footer">
         <span>Canvas</span>
-        <nav aria-label="Footer navigation"><a href="/sample">Sample board</a><a href="/login">Sign in</a></nav>
+        <nav aria-label="Footer navigation"><a href="/sample">Sample board</a>{signedIn ? <a href="/boards">Your boards</a> : <a href="/login">Sign in</a>}</nav>
       </footer>
     </div>
   );

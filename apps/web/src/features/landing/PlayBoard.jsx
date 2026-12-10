@@ -4,7 +4,7 @@ import Elements from '../boards/elements/Elements';
 import Selection from '../boards/editing/Selection';
 import { textTools, useEditing } from '../boards/editing/useEditing';
 import { PeerCursors } from '../boards/collaboration/Presence';
-import { accent } from '../../shared/Brand';
+import { accent } from '../../shared/accent';
 import { noteId, scenes, writtenItem } from './play-scenes';
 
 const tools = [

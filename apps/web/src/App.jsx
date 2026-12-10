@@ -5,7 +5,8 @@ import AuthForm from './features/auth/AuthForm';
 import ResetPassword from './features/auth/ResetPassword';
 import Editor from './features/boards/Editor';
 import Dashboard from './features/dashboard/Dashboard';
-import Brand from './shared/Brand';
+import { templateBoard } from './features/dashboard/templates';
+import Brand, { rememberSignIn } from './shared/Brand';
 import { LandingPage } from './features/landing/LandingPage';
 import { fromNotes } from './features/boards/elements/geometry';
 import { boardContent, mergeBoard } from './features/boards/collaboration/mergeBoard';
@@ -72,6 +73,13 @@ async function api(path, method = 'GET', body) {
 
 async function openNewBoard(id) {
   await api('', 'POST', { id });
+  const starter = templateBoard(query.get('template'));
+  if (starter) {
+    await api('/' + id, 'PUT', starter).catch(error => {
+      // The board was already filled in by an earlier attempt.
+      if (error.status !== 409) throw error;
+    });
+  }
   if (getPendingSignup()?.id === id) sessionStorage.removeItem(signupKey);
   location.replace('/boards/' + id);
 }
@@ -79,6 +87,7 @@ async function openNewBoard(id) {
 export default function App() {
   const [library, setLibrary] = useState(null);
   const [libraryReady, setLibraryReady] = useState(false);
+  const [account, setAccount] = useState(null);
   const [board, setBoard] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -161,18 +170,23 @@ export default function App() {
         if (requestedId && !boardIdPattern.test(requestedId)) throw Error('Invalid board link.');
         creationId.current = requestedId || crypto.randomUUID();
         next = createBoardPath(creationId.current);
-        history.replaceState(null, '', next);
+        const template = query.get('template');
+        history.replaceState(null, '', template ? next + '&' + new URLSearchParams({ template }) : next);
       }
       if (route !== '/boards' && !creating && !/^\/boards\/[^/]+$/.test(route)) {
         throw Error('This page is unavailable.');
       }
       const session = await getAuthSession();
+      rememberSignIn(Boolean(session?.session?.token));
       if (!session?.session?.token) {
         location.replace(authPath('/login', route === '/boards' ? null : next));
         return;
       }
       if (creating) await openNewBoard(creationId.current);
-      else if (route === '/boards') setLibraryReady(true);
+      else if (route === '/boards') {
+        setAccount(session.user);
+        setLibraryReady(true);
+      }
       else {
         const boardId = route.split('/').pop();
         try {
@@ -363,6 +377,7 @@ export default function App() {
     return (
       <Dashboard
         library={library}
+        account={account}
         stale={presence.stale}
         busy={busy}
         error={error}
@@ -374,7 +389,7 @@ export default function App() {
             throw failure;
           }
         })}
-        onCreate={() => location.assign(createBoardPath(crypto.randomUUID()))}
+        onCreate={template => location.assign(createBoardPath(crypto.randomUUID()) + (template ? '&' + new URLSearchParams({ template }) : ''))}
         onDelete={boardId => act(async () => {
           try {
             await api('/' + boardId, 'DELETE');
@@ -387,6 +402,7 @@ export default function App() {
         onSignOut={() => act(async () => {
           const result = await auth.signOut();
           if (result.error) throw Error(result.error.message);
+          rememberSignIn(false);
           location.replace('/');
         })}
       />
