@@ -1,11 +1,23 @@
+:root {
+  --ink: #16181d;
+  --ink-soft: #30343d;
+  --muted: #565b66;
+  --line: #e3e5ea;
+  --line-strong: #c6cad3;
+  --wash: #f5f6f8;
+  /* Marker orange is for drawing marks, selection, and focus. It is too light for small text. */
+  --accent: #ff4a26;
+  --danger: #a3261f;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   font: 15px 'DM Sans',sans-serif;
-  color: #252e29;
-  background: #f8f9fa;
+  color: var(--ink);
+  background: var(--wash);
 }
 
 button,input,textarea {
@@ -31,7 +43,7 @@ a {
 
 button {
   background: #fff;
-  border: 1px solid #dfe4df;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 12px;
   cursor: pointer;
@@ -43,18 +55,18 @@ button:disabled {
 }
 
 button:hover,a:hover {
-  color: #216443;
+  color: var(--ink);
 }
 
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible {
-  outline: 3px solid #4a8869;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
 header {
   height: 60px;
   background: white;
-  border-bottom: 1px solid #e2e7e2;
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   gap: 18px;
@@ -70,40 +82,43 @@ header strong {
 }
 
 .brand {
-  font-weight: 600;
-  font-size: 20px;
-  letter-spacing: -.04em;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -.045em;
 }
 
 .brand svg,.stamp {
-  background: #28694a;
-  color: #fff;
-  border-radius: 8px;
-  padding: 6px;
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+
+.stamp {
+  width: 44px;
+  height: 44px;
 }
 
 .primary,.active {
-  background: #276d4c;
+  background: var(--ink);
   color: white;
   border-color: transparent;
 }
 
 .primary {
-  border-radius: 20px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   padding: 9px 16px;
 }
 
 .primary:hover,.active:hover {
-  background: #205b3f;
+  background: var(--ink-soft);
   color: white;
 }
 
 .alert,[role=alert] {
-  color: #8b332c;
+  color: var(--danger);
 }
 
 .alert {
@@ -121,7 +136,7 @@ label {
 
 input,textarea {
   padding: 9px;
-  border: 1px solid #cbd4cd;
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
 }
 
@@ -129,6 +144,16 @@ h1 {
   font-size: 29px;
   letter-spacing: -.04em;
   margin: 14px 0 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (max-width: 650px) {
