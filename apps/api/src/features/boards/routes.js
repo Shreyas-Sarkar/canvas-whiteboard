@@ -3,6 +3,7 @@ import { boardSaveBytes, fitsCanvasBudget, maxElements, uuid, validCanvas, valid
 import { positiveLimit } from '../../limits.js';
 import { apiLimits } from '../../security.js';
 import { imageUrl, storageConfigured } from '../../services/object-storage.js';
+import { assistantRoutes } from '../assistant/routes.js';
 import { assetRoutes, referencedAssetIds, signBoardAssets } from './asset-routes.js';
 import {
   boardAccessFilter, boardAccessJoin, boardAccessParams, boardRoleColumn, canEditBoard, lockBoardRole, verifyBoardIdentity,
@@ -76,6 +77,7 @@ export function boardRoutes({ pool, keys, authOrigin, notifyBoard = () => {}, no
   router.use('/:id/image', imageRoutes(pool, notifyBoard));
   router.use('/:id/assets', assetRoutes(pool));
   router.use('/:id/members', memberRoutes(pool, notifyAccess));
+  router.use('/:id/assistant', assistantRoutes(pool));
 
   router.get('/:id', async (req, res) => {
     const { rows: [board] } = await pool.query(
