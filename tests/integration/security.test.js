@@ -16,7 +16,9 @@ test('sends security headers, limits each account, and hides server errors', asy
   const policy = page.headers.get('content-security-policy');
   assert.match(policy, /script-src 'self'/);
   assert.match(policy, /frame-ancestors 'none'/);
-  assert.match(policy, /connect-src 'self' http:\/\/127\.0\.0\.1:\d+/);
+  assert.match(policy, /connect-src 'self'(?:;|$)/);
+  const config = await fetch(base + '/api/config').then(response => response.json());
+  assert.equal(config.authUrl, '/api/auth');
   assert.doesNotMatch(policy, /upgrade-insecure-requests/);
   assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(page.headers.get('x-powered-by'), null);

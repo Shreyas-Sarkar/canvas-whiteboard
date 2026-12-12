@@ -6,9 +6,21 @@ import { requireDevBranch } from '../support/require-dev-branch.js';
 requireDevBranch();
 
 const base = 'http://localhost:4173';
-const browser = await chromium.launch({ channel: 'chrome' });
+const authHost = new URL(process.env.NEON_AUTH_BASE_URL || process.env.NEON_AUTH_URL).hostname;
+const browser = await chromium.launch({
+  channel: 'chrome',
+  args: ['--host-resolver-rules=MAP ' + authHost + ' ~NOTFOUND'],
+});
 try {
+  const probe = await browser.newPage();
+  await assert.rejects(probe.goto('https://' + authHost + '/'), /ERR_NAME_NOT_RESOLVED/);
+  console.log('PASS Chrome cannot resolve the development Neon Auth host');
+  await probe.close();
   const page = await browser.newPage();
+  const directRequests = [];
+  page.on('request', request => {
+    if (new URL(request.url()).hostname === authHost) directRequests.push(request.method());
+  });
   const email = 'canvas-smoke-' + crypto.randomUUID() + '@example.com';
   const password = crypto.randomUUID() + 'Aa1!';
   await page.goto(base + '/sample');
@@ -84,6 +96,8 @@ try {
   await page.getByRole('button', {name:'Sign in', exact:true}).click();
   await page.waitForURL(boardUrl);
   await expectSavedNote();
+  await expect(canvas).toBeVisible();
+  assert.deepEqual(directRequests, []);
   console.log('PASS Neon sign-out, private route protection and email/password sign-in');
 } finally {
   await browser.close();

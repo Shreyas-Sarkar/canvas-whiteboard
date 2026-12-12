@@ -183,7 +183,7 @@ export default function App() {
       if (!config.authUrl) {
         throw Error('Private boards require a configured Neon connection.');
       }
-      auth = createAuthClient(config.authUrl, {
+      auth = createAuthClient(new URL(config.authUrl, location.origin).href, {
         adapter: BetterAuthReactAdapter({ fetchOptions: { credentials: 'include' } }),
       });
       setImageStorage(Boolean(config.imageStorage));

@@ -38,11 +38,11 @@ async function openFixture(t, {
     const url = new URL(request.url());
     if (url.origin !== origin) return route.abort();
     const path = url.pathname;
-    if (path === '/api/config') return route.fulfill({ json: { authUrl: origin + '/auth' } });
-    if (path === '/auth/get-session') {
+    if (path === '/api/config') return route.fulfill({ json: { authUrl: '/api/auth' } });
+    if (path === '/api/auth/get-session') {
       return route.fulfill({ json: signedIn ? { ...session, user: { ...session.user, emailVerified: verified } } : null });
     }
-    if (path === '/auth/sign-up/email') {
+    if (path === '/api/auth/sign-up/email') {
       signups.push(request.postDataJSON());
       if (rejectFirstSignup && signups.length === 1) {
         return route.fulfill({ status: 400, json: { message: 'Try again.' } });
@@ -51,28 +51,28 @@ async function openFixture(t, {
       const user = { ...session.user, emailVerified: verified };
       return route.fulfill({ json: { user, token: signedIn ? session.session.token : null } });
     }
-    if (path === '/auth/sign-in/email') {
+    if (path === '/api/auth/sign-in/email') {
       if (!verified && !allowUnverifiedSignIn) {
         return route.fulfill({ status: 403, json: { code: 'EMAIL_NOT_VERIFIED', message: 'Verify your email first.' } });
       }
       signedIn = true;
       return route.fulfill({ json: { ...session, user: { ...session.user, emailVerified: verified }, token: session.session.token } });
     }
-    if (path === '/auth/email-otp/send-verification-otp') {
+    if (path === '/api/auth/email-otp/send-verification-otp') {
       requestedCodes.push(request.postDataJSON());
       return route.fulfill({ json: { success: true } });
     }
-    if (path === '/auth/email-otp/request-password-reset') {
+    if (path === '/api/auth/email-otp/request-password-reset') {
       requestedCodes.push({ ...request.postDataJSON(), type: 'forget-password' });
       return route.fulfill({ json: { success: true } });
     }
-    if (path === '/auth/email-otp/reset-password') {
+    if (path === '/api/auth/email-otp/reset-password') {
       const body = request.postDataJSON();
       if (body.otp !== '012345') return route.fulfill({ status: 400, json: { code: 'INVALID_OTP', message: 'Invalid OTP' } });
       resets.push(body);
       return route.fulfill({ json: { success: true } });
     }
-    if (path === '/auth/email-otp/verify-email') {
+    if (path === '/api/auth/email-otp/verify-email') {
       const { email: address, otp } = request.postDataJSON();
       if (!requestedCodes.length || address !== email || otp !== '012345') {
         return route.fulfill({ status: 400, json: { message: 'Invalid code.' } });

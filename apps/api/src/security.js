@@ -3,13 +3,13 @@ import helmet from 'helmet';
 
 const origin = url => url ? [new URL(url).origin] : [];
 
-export function securityHeaders({ authUrl, storageUrl }) {
+export function securityHeaders({ storageUrl }) {
   const storage = origin(storageUrl);
   return helmet({
     contentSecurityPolicy: {
       directives: {
-        // The browser talks to Neon Auth and uploads to private storage directly.
-        connectSrc: ["'self'", ...origin(authUrl), ...storage],
+        // Only image transfers need a separate origin.
+        connectSrc: ["'self'", ...storage],
         imgSrc: ["'self'", 'data:', 'blob:', ...storage],
         fontSrc: ["'self'", 'data:'],
         styleSrc: ["'self'", "'unsafe-inline'"],
