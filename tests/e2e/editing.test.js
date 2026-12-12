@@ -259,3 +259,108 @@ test('draws, edits, styles and reopens a database diagram', { timeout: 90_000 },
   const [noteBounds, rail] = await Promise.all([item(firstNote.id).boundingBox(), page.getByLabel('Canvas tools').boundingBox()]);
   assert.ok(noteBounds.x >= rail.x + rail.width, 'Fit board must leave the tool rail clear of artwork');
 });
+
+test('Sketch visibly changes every outline and arrowhead and survives reload', async t => {
+  const { base, request } = await startBoardServer(t);
+  const id = crypto.randomUUID();
+  assert.equal((await request('', 'POST', { id })).status, 201);
+  const browser = await chromium.launch({ channel: 'chrome' });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const click = name => page.getByRole('button', { name, exact: true }).click();
+  await page.goto(base + '/boards/' + id);
+  const artwork = page.locator('[data-element-id]');
+  for (const [index, tool] of ['Line', 'Arrow', 'Diamond', 'Ellipse', 'Rectangle'].entries()) {
+    await click(tool);
+    for (const sketch of [false, true]) {
+      await click(sketch ? 'Sketch style' : 'Solid style');
+      const x = 180 + index * 235;
+      const y = sketch ? 520 : 260;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 180, y + (index < 2 ? 0 : 120), { steps: 4 });
+      await page.mouse.up();
+    }
+  }
+  await expect(artwork).toHaveCount(10);
+  // Compare actual stroke positions to the closest point on the matching solid stroke.
+  const deviations = await artwork.evaluateAll(groups => groups.flatMap((group, index) => {
+    if (index % 2 === 0) return [];
+    const clean = groups[index - 1].querySelectorAll('path,ellipse');
+    const sketch = [...group.querySelectorAll('path,ellipse')].filter(node => !node.hasAttribute('opacity'));
+    return [...clean].map((stroke, i) => {
+      const sample = (node, count) => {
+        const length = node.getTotalLength();
+        return Array.from({ length: count + 1 }, (_, j) => node.getPointAtLength(j * length / count));
+      };
+      const reference = sample(stroke, 1200);
+      return Math.max(...sample(sketch[i], 100).map(p =>
+        Math.min(...reference.map(q => Math.hypot(p.x - q.x, p.y - q.y)))));
+    });
+  }));
+  assert.equal(deviations.length, 6);
+  for (const [i, part] of ['line', 'shaft', 'head', 'diamond', 'ellipse', 'rectangle'].entries()) {
+    assert.ok(deviations[i] > (part === 'head' ? 0.7 : 1.5), part + ' deviation ' + deviations[i]);
+  }
+  const drawing = () => artwork.evaluateAll(groups => groups.map(group => group.innerHTML));
+  const before = await drawing();
+  await expect(page.getByText('All changes saved', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(artwork).toHaveCount(10);
+  assert.deepEqual(await drawing(), before);
+});
+
+test('short drags keep complete words, formatting and hanging bullet indents', async t => {
+  const { base, request } = await startBoardServer(t);
+  const id = crypto.randomUUID();
+  assert.equal((await request('', 'POST', { id })).status, 201);
+  const browser = await chromium.launch({ channel: 'chrome' });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(base + '/boards/' + id);
+  const click = name => page.getByRole('button', { name, exact: true }).click();
+  const value = 'Planning weekly meetings\nReview project milestones together';
+  const colors = ['Yellow', 'Mint', 'Blue', 'Pink', 'Lavender', 'Peach', 'Gray', 'White', 'No fill'];
+  const tools = [...colors.map(() => 'Place or edit sticky note'), 'Text', 'Bullets', 'Handwriting'];
+  for (const [i, tool] of tools.entries()) {
+    await click(tool);
+    if (colors[i]) await click(colors[i] === 'No fill' ? colors[i] : 'Fill color ' + colors[i]);
+    await click('Text color Blue');
+    await click('Font size 24');
+    const x = 170 + (i % 4) * 300;
+    const y = 205 + Math.floor(i / 4) * 205;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 18, y + 28);
+    await page.mouse.up();
+    await page.locator('.noteForm textarea').fill(value);
+    await click(colors[i] ? 'Save note' : 'Save text');
+  }
+  await expect(page.getByText('All changes saved', { exact: true })).toBeVisible();
+  await page.reload();
+  const items = page.locator('[data-element-id] text');
+  await expect(items).toHaveCount(tools.length);
+  await page.evaluate(() => document.fonts.ready);
+  for (const [i, item] of (await items.all()).entries()) {
+    await expect(item).toHaveAttribute('font-size', '24');
+    await expect(item).toHaveAttribute('fill', '#245ad8');
+    await expect(item).toHaveAttribute('font-family', colors[i] || tools[i] === 'Handwriting' ? /Caveat/ : /DM Sans/);
+    const rows = await item.evaluate(text => [...text.children].map(span => {
+      const { x, y, width, height } = span.getBBox();
+      const svg = text.ownerSVGElement;
+      return { text: span.textContent, x, y, fits: x + width <= svg.width.baseVal.value + 1 && y + height <= svg.height.baseVal.value + 1 };
+    }));
+    const lines = rows.filter(row => row.text !== '•');
+    assert.equal(lines.map(row => row.text).join(' '), value.replace('\n', ' '), tools[i]);
+    assert.ok(lines.some(row => row.text.includes(' ')), 'uses space for multiple words');
+    assert.ok(rows.every(row => row.fits), JSON.stringify(rows));
+    assert.ok(lines.every(row => Math.abs(row.x - lines[0].x) < 0.1));
+    if (tools[i] === 'Bullets') {
+      const markers = rows.filter(row => row.text === '•');
+      assert.deepEqual(markers.map(row => row.y), lines.filter(row => /^(Planning|Review)/.test(row.text)).map(row => row.y));
+      assert.equal(markers.length, 2);
+      assert.ok(markers.every(row => row.x < lines[0].x));
+      assert.ok(lines.length > 2);
+    }
+  }
+});

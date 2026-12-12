@@ -1,3 +1,4 @@
+import { fitText } from '../elements/text-layout.js';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { containsPoint, createElement, defaultStyle, elementBounds, selectionBounds } from '../elements/geometry.js';
 import { rebaseSnapshot, sameDrawing } from '../collaboration/mergeBoard.js';
@@ -94,7 +95,8 @@ export function useEditing({ draft, setDraft, tool, setTool, enabled, keyboard =
   }
 
   function editText(text) {
-    const element = { ...edit.element, text };
+    const fitted = fitText({ ...edit.element, text });
+    const element = fitted.h > 100000 ? { ...fitted, h: 100000 } : fitted;
     const exists = draft.elements.some(item => item.id === element.id);
     if (!exists && (!text.trim() || draft.elements.length >= maxElements)) {
       setEdit({ ...edit, element });
@@ -244,7 +246,7 @@ export function useEditing({ draft, setDraft, tool, setTool, enabled, keyboard =
     if (selection.length) {
       const elements = draft.elements.map(element => {
         if (!selectedIds.includes(element.id)) return element;
-        const next = { ...element, ...patch };
+        const next = fitText({ ...element, ...patch });
         return validElement(next) ? next : element;
       });
       if (elements.some((element, index) => element !== draft.elements[index])) commit({ elements });

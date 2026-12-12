@@ -1,48 +1,33 @@
-import React from 'react';
-import { wrapLine } from '../../../../../../packages/board-elements/measure.js';
+import React, { useEffect, useReducer } from 'react';
+import { sketchOval, sketchPath } from './sketch.js';
+import { fitText, textLayout } from './text-layout.js';
 import { ChartArtwork } from '../media/ChartArtwork';
 import { EmojiArtwork } from '../media/EmojiArtwork';
-import { arrowHead, defaultStyle, outlinePoints, strokePoints, textTypes } from './geometry.js';
+import { arrowHead, outlinePoints, strokePoints, textTypes } from './geometry.js';
 
 function pathThrough(points, close = false) {
   if (!points.length) return '';
   return `M${points.map(({ x, y }) => `${x} ${y}`).join('L')}${close ? 'Z' : ''}`;
 }
 
-function sketchPath(points, id, close) {
-  const seed = Array.from(id).reduce((hash, char) => Math.imul(hash, 31) ^ char.charCodeAt(0), 0);
-  const lastPoint = close ? points.length : points.length - 1;
-  const path = [`M${points[0].x} ${points[0].y}`];
-
-  for (let i = 0; i < lastPoint; i += 1) {
-    const start = points[i];
-    const end = points[(i + 1) % points.length];
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const direction = (seed >> i) & 1 ? -1 : 1;
-    const nudge = direction * Math.min(2.2, length / 12) / length;
-    const firstX = start.x + dx * 0.35 - dy * nudge;
-    const firstY = start.y + dy * 0.35 + dx * nudge;
-    const secondX = start.x + dx * 0.7 + dy * nudge * 0.55;
-    const secondY = start.y + dy * 0.7 - dx * nudge * 0.55;
-    path.push(`C${firstX} ${firstY} ${secondX} ${secondY} ${end.x} ${end.y}`);
-  }
-
-  return close ? `${path.join('')}Z` : path.join('');
-}
-
-function Outline({ element, points, closed = false }) {
+function Outline({ element, points = [], closed = false }) {
   const { id, fill, stroke, strokeWidth, sketch } = element;
   const cleanPath = pathThrough(points, closed);
+  const draw = key => element.type === 'ellipse'
+    ? sketchOval(element.w, element.h, key)
+    : sketchPath(points, key, closed);
   const drawSketch = sketch && element.type !== 'pen';
   const strokeProps = { stroke, strokeWidth, strokeLinecap: 'round', strokeLinejoin: 'round' };
 
   return (
     <>
-      <path d={drawSketch ? sketchPath(points, id, closed) : cleanPath} fill={closed ? fill : 'none'} {...strokeProps} />
+      <path d={drawSketch ? draw(id) : cleanPath} fill={closed ? fill : 'none'} {...strokeProps} />
       {sketch && strokeWidth > 0 && (
-        <path d={cleanPath} transform="translate(0.7 0.8)" fill="none" {...strokeProps} strokeWidth={strokeWidth * 0.65} opacity="0.36" />
+        <path
+          d={drawSketch ? draw(id + '-echo') : cleanPath}
+          transform={drawSketch ? undefined : 'translate(0.7 0.8)'}
+          fill="none" {...strokeProps} strokeWidth={strokeWidth * 0.65} opacity="0.36"
+        />
       )}
     </>
   );
@@ -51,17 +36,8 @@ function Outline({ element, points, closed = false }) {
 function Shape({ element }) {
   const { type, w, h, stroke, fill, strokeWidth, sketch } = element;
   if (type === 'ellipse') {
-    const ellipse = { cx: w / 2, cy: h / 2, rx: w / 2, ry: h / 2 };
-
-    return (
-      <>
-        <ellipse {...ellipse} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
-        {sketch && strokeWidth > 0 && (
-          <ellipse {...ellipse} rx={Math.max(0.5, w / 2 - 0.95)} ry={h / 2 + 0.55}
-            transform="translate(0.85 -0.75)" fill="none" stroke={stroke} strokeWidth={strokeWidth * 0.75} opacity="0.4" />
-        )}
-      </>
-    );
+    if (sketch) return <Outline element={element} closed />;
+    return <ellipse cx={w / 2} cy={h / 2} rx={w / 2} ry={h / 2} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />;
   }
 
   if (!element.points) return <Outline element={element} points={outlinePoints(element)} closed />;
@@ -83,33 +59,17 @@ function Shape({ element }) {
 }
 
 function WrittenElement({ element }) {
-  const { type, w, h, fill, stroke, text = '' } = element;
-  const defaults = defaultStyle(type);
-  const font = element.font ?? defaults.font;
-  const fontSize = element.fontSize ?? defaults.fontSize;
+  const { type, w, h, fill, stroke } = element;
+  const { lines, inset, indent, top, lineHeight, fontSize, family, weight } = textLayout(element);
   const isSticky = type === 'sticky';
-  const isList = type === 'bullets';
   const hasFill = fill !== 'none';
-  const inset = isSticky ? Math.min(11, w * 0.08) : hasFill ? Math.min(6, w * 0.08) : 0;
-  const top = isSticky ? Math.min(7, h * 0.08) : inset;
-  const indent = isList ? fontSize * 0.95 : 0;
-  const lineHeight = fontSize * 1.2;
-  const hand = font === 'hand';
-  const textWidth = Math.max(1, w - 2 * inset - indent);
-  const maxLines = Math.max(1, Math.ceil((h - top) / lineHeight));
-  const lines = text.split(/\r\n|[\r\n]/u).flatMap(raw => {
-    const paragraph = isList ? raw.replace(/^\s*(?:[-*•]\s+|•)/u, '') : raw;
-    return wrapLine(paragraph, textWidth, fontSize, hand)
-      .map((line, index) => ({ line, bullet: isList && index === 0 && Boolean(paragraph.trim()) }));
-  }).slice(0, maxLines);
 
   return (
     <>
       {isSticky && hasFill && <rect x="2" y="3" width={w} height={h} fill="#16181d" opacity=".09" />}
       {hasFill && <rect width={w} height={h} fill={fill} />}
-      <svg width={w} height={h} overflow="hidden">
-        <text fill={stroke} fontSize={fontSize} fontFamily={hand ? 'Caveat,cursive' : "'DM Sans',sans-serif"}
-          fontWeight={hand ? 500 : 400} xmlSpace="preserve">
+      <svg width={w} height={h} overflow="visible">
+        <text fill={stroke} fontSize={fontSize} fontFamily={family} fontWeight={weight} xmlSpace="preserve">
           {lines.map(({ line, bullet }, index) => {
             const y = top + fontSize + index * lineHeight;
             return (
@@ -139,7 +99,14 @@ function ElementArtwork({ element, assets }) {
 }
 
 export function Elements({ elements, assets }) {
-  return elements.map(element => {
+  // Reflow if the first paint measured a fallback font.
+  const [, reflow] = useReducer(value => value + 1, 0);
+  useEffect(() => {
+    document.fonts.addEventListener('loadingdone', reflow);
+    return () => document.fonts.removeEventListener('loadingdone', reflow);
+  }, []);
+  return elements.map(item => {
+    const element = fitText(item);
     const { id, type, x, y, w, h, rotation } = element;
     return (
       <g key={id} data-element-id={id} data-element-type={type}

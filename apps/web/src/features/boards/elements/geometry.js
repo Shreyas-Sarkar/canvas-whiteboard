@@ -1,3 +1,4 @@
+import { fitText, textTypes } from './text-layout.js';
 import { legacyNoteSize, legacyNoteStyle } from '../../../../../../packages/board-elements/legacy.js';
 
 export { fromNotes } from '../../../../../../packages/board-elements/legacy.js';
@@ -6,7 +7,7 @@ const textSize = [240, 108];
 const maxPenPoints = 2048;
 const maxDimension = 100000;
 
-export const textTypes = ['sticky', 'text', 'bullets'];
+export { textTypes };
 
 export function defaultStyle(type) {
   if (type === 'sticky') return { ...legacyNoteStyle, text: '' };
@@ -37,7 +38,7 @@ export function createElement(type, start, end = start, style = {}, rawPoints = 
   const dy = Math.abs(end.y - start.y);
 
   if (textTypes.includes(type) && (dx < 4 || dy < 4)) {
-    const [w, h] = type === 'sticky' ? legacyNoteSize : textSize;
+    const [w, h] = type === 'sticky' ? [200, legacyNoteSize[1]] : textSize;
     return { ...element, x: start.x, y: start.y, w, h };
   }
 
@@ -133,7 +134,8 @@ function withMargin([x, y, w, h], margin) {
   return [x - margin, y - margin, w + 2 * margin, h + 2 * margin];
 }
 
-export function elementBounds(element) {
+export function elementBounds(item) {
+  const element = fitText(item);
   const { type, x, y, w, h, rotation, strokeWidth } = element;
   const radians = rotation * Math.PI / 180;
   const cx = w / 2;
@@ -175,7 +177,8 @@ function nearStroke(point, points, tolerance) {
   return points.some((end, index) => index > 0 && segmentDistance(point, points[index - 1], end) <= tolerance);
 }
 
-export function containsPoint(element, point, tolerance = 0) {
+export function containsPoint(item, point, tolerance = 0) {
+  const element = fitText(item);
   const { type, x, y, w, h, rotation, strokeWidth } = element;
   const local = rotatePoint({ x: point.x - x, y: point.y - y }, w / 2, h / 2, -rotation * Math.PI / 180);
   const margin = tolerance + padding(element);

@@ -132,17 +132,25 @@
 
 .noteForm {
   padding: 24px;
-}
-
-.noteForm {
   left: 50%;
   top: 50%;
   transform: translate(-50%,-50%);
   width: min(320px,90vw);
 }
 
+.noteForm label {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .noteForm textarea {
+  width: 100%;
+  min-width: 0;
   height: 110px;
+  resize: vertical;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
 }
 
 .noteForm button+button {

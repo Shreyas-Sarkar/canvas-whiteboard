@@ -167,6 +167,7 @@ export async function exportBoard(format, { elements, background, title, imageUr
     hasLegacyImage ? embedImage(imageUrl, requestLegacyImage) : null,
     Promise.all(Array.from(ids, async id => [id, await embedImage(assets?.[id], () => requestAsset?.(id))])),
   ]);
+  await document.fonts.ready;
   const bounds = artworkBounds(elements, hasLegacyImage);
   const input = {
     title,
