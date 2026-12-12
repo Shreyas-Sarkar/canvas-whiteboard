@@ -49,14 +49,14 @@ typography:
 rounded:
   field: "6px"
   control: "8px"
-  card: "10px"
+  card: "12px"
   floating: "12px"
   form: "14px"
   button: "10px"
 spacing:
   label-gap: "6px"
   control-gap: "7px"
-  card-gap: "16px"
+  card-gap: "28px 20px"
   panel-inset: "24px"
   dot-grid: "20px"
 components:
@@ -126,11 +126,11 @@ Near-black identifies forward actions and the active tool. Marker orange (`--acc
 
 ## Typography
 
-DM Sans gives navigation, forms, statuses, and board metadata a consistent reading rhythm. Caveat belongs to the board artifact. Its sample title is 47 SVG units at weight 700 and the editable note text is 22px before canvas scaling. Dashboard and authentication headings use 29px DM Sans with tight tracking. Control labels use weight 600.
+DM Sans gives navigation, forms, statuses, and board metadata a consistent reading rhythm. Caveat belongs to the board artifact. Its sample title is 47 SVG units at weight 700 and the editable note text is 22px before canvas scaling. The library heading scales from 28px to 40px. Guide headings use 26px DM Sans and the topic titles use 23px. Control labels use weight 600.
 
 ## Layout
 
-The editor fills the viewport with a 60px header and a flexible SVG surface. The tool rail sits at the upper left, zoom controls at the lower right, and the dot pattern repeats every 20px. The board library has a 1180px maximum width and an auto-filling grid with 250px minimum columns, 16px gaps, and 145px-tall previews. Authentication forms cap at 390px.
+The editor fills the viewport with a 60px header and a flexible SVG surface. The tool rail sits at the upper left, zoom controls at the lower right, and the dot pattern repeats every 20px. The board library has a 1180px maximum width, 28px row gaps and 20px column gaps. Four columns become two at 1000px and one at 560px. Standard desktop previews are 168px high. The latest board on the first page spans two columns and two rows on wide screens. Authentication forms cap at 390px.
 
 At 650px and below, the header is 54px high, the editor keeps the brand mark, and the sample's View only indicator sits below the header. The sample opens on its title and first stage at a readable scale. Drag or pinch to explore and use Fit to see the whole board. Private boards open in view-only mode at this width.
 
@@ -140,14 +140,15 @@ Cards and forms use borders to define edges. A low shadow lifts floating editor 
 
 ## Shapes
 
-Use 6px field corners, 8px utility controls, 10px board cards, and 12px floating controls. Primary actions use a 10px radius, or 12px on the home page. The sample stage cards have rounded corners and a colored header. Sticky notes keep straight paper edges.
+Use 6px field corners, 8px utility controls, 12px board previews, and 12px floating controls. Primary actions use a 10px radius, or 12px on the home page. The sample stage cards have rounded corners and a colored header. Sticky notes keep straight paper edges.
 
 ## Components
 
 - **Buttons.** Use a near-black button for the route's primary action. Use outlined white buttons for utility actions. Keyboard focus uses a 3px orange outline with a 2px offset.
 - **Navigation and status.** Pair the Canvas pen mark with the wordmark or back action as appropriate. Attach the eye icon to the sample's View only label.
 - **Fields.** Place visible labels above bordered email, password, and note fields. Keep note editing in a centered canvas form and show save feedback in the editor.
-- **Board cards.** Render the saved elements, background pattern, and board image above the title, item count, and update date.
+- **Board cards.** Show bounded artwork previews, the background and available images above the title and relative edit time. Label shared boards and offer deletion only to owners.
+- **Board guide.** Expand the selected panel above the starters. Pair a topic list with animated board artwork and instructions. At 700px and below the topic list becomes a select control, and the sample preview offers zoom and fit. Respect reduced motion by showing static artwork without Replay.
 - **Canvas tools.** Group drawing tools in a slim white rail. Fill the active tool in near-black and expose its pressed state. The lower properties strip shows colors, stroke style, or typography for the active tool or selection. Keep background patterns and undo/redo in the header. The zoom cluster shows the current percentage and fits the board.
 - **Selection.** Use an orange outline and white resize and rotate handles. Scale the handles inversely with zoom so they remain easy to grab.
 

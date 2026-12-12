@@ -1,6 +1,6 @@
 # Phase 2 drawing and editing
 
-The reference's left tool rail, contextual color and type strip, and background picker guide the editor. The database schema example is the acceptance board. Build and verify each slice through the desktop editor and board HTTP interface.
+The desktop editor pairs a left tool rail with contextual controls and a background picker. The Database template provides a diagram for testing selection, text and styling.
 
 | Slice | Depends on | Acceptance |
 | --- | --- | --- |
@@ -14,4 +14,14 @@ The reference's left tool rail, contextual color and type strip, and background 
 - Drag to size a shape or text box. Click with a text tool to use the default size. Double-click existing text with Select to revise it.
 - Drag empty space with Select to draw a marquee. Shift-click adds or removes an element. Drag the square handle to resize proportionally or the round handle to rotate.
 - Use the standard platform shortcuts to copy, paste, undo, and redo. Use Control/Command+D to duplicate, Delete to remove a selection, and Escape to clear it.
-- Edits autosave in the background. The dashboard renders the same saved elements as the editor. History belongs to the current editor session.
+- Edits autosave in the background. The dashboard shares the artwork renderer and receives a bounded preview. History belongs to the current editor session.
+
+## Rendering and persistence
+
+- Solid uses geometric outlines. Sketch varies edges, arrowheads and oval arcs using a seed derived from the element ID. The same element keeps its stroke pattern after reload. A duplicate gets a fresh ID.
+- Sticky notes, text and bullets use measured font widths in the browser. Newlines start paragraphs. Whole words wrap before unusually long tokens split at grapheme boundaries. Continuations align under the first word of a list item.
+- Narrow boxes can widen and short boxes grow to fit. Rendering, selection and hit testing use the fitted dimensions. The board does not reposition adjacent items automatically.
+- Autosave normally waits 650 ms after the latest edit. Closing a form can trigger an earlier save. A pending edit can still save after the viewport switches to view-only mode.
+- At 650 CSS pixels or below the board supports navigation without editing. Wider screens still respect the account’s role.
+
+The [editing suite](../tests/e2e/editing.test.js) compares actual stroke positions, checks reload behavior and measures text bounds across the sticky palette, regular text, handwriting and lists.

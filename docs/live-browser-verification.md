@@ -43,7 +43,7 @@ Two separate sessions opened the same Neon-backed QA board on December 2, 2026. 
 | Revocation | PASS | The open canvas closed and the board card disappeared from a separately open dashboard, both without a reload. Revisiting the original link showed that the board was unavailable. |
 | Re-invitation as Editor | PASS | The card returned to the open dashboard without a reload. Reopening the board restored the editing tools and showed the saved notes. `Editor back` saved and appeared in the owner session. |
 
-AI workflows and public deployment are deferred.
+At this milestone, AI workflows and public deployment were deferred. Later checks appear below.
 
 ## Astra hardening regression
 
@@ -87,3 +87,14 @@ December 12, 2026. Visible Chrome driven by agent-browser on the Neon `developme
 | Limits | PASS | An ordinary account went from 10 to 9. The demo account was not counted. Fast use did reach Gemini's per-minute limit, and the message explained it. |
 | WebMCP | PASS | agent-browser, acting as an outside agent, listed eight tools, drew a flow, and read it back. The tools were gone after leaving the board. |
 | Boards page | PASS | Four templates open as saved boards. The logo stays inside the app while signed in. |
+
+## Drawing, text and dashboard follow-up
+
+December 13, 2026. Checks for [rendering changes](https://github.com/Shreyas-Sarkar/canvas-whiteboard/commit/1603d4516abeb2cb1aa16a385beb717d1d5031c5) and the [dashboard guide](https://github.com/Shreyas-Sarkar/canvas-whiteboard/commit/7ba090c0d2c7693ed21e170e007ad5b8392520f7).
+
+| Environment | Result | Scope |
+| --- | --- | --- |
+| Local Chrome and disposable Postgres | PASS | Solid and Sketch geometry, arrowheads, reload, sticky colors and no fill, text and list alignment, guide replay, reduced motion, mobile zoom and isolation of the private sample copy. |
+| [GitHub Actions](https://github.com/Shreyas-Sarkar/canvas-whiteboard/actions/runs/49015267738) | PASS | Build, integration, landing, invitation, editing, collaboration and assistant suites. External Neon media and live suites were outside this run. |
+| Render | PASS | The deployed JavaScript and CSS matched the tested guide build byte for byte. The health endpoint returned OK. |
+| Signed-in production guide and copy flow | NOT TESTED | The production browser redirected to sign-in. Authenticated checks ran against local fixtures. |
