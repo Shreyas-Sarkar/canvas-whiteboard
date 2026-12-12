@@ -1,8 +1,17 @@
 # Canvas
 
-Canvas is a React and Express whiteboard backed by Neon Postgres, managed Auth, and private Object Storage. The public sample can be explored without an account. Sign-up opens a blank private board with the sticky-note tool selected.
+A whiteboard for working things out. Sketch on it, edit together live, or ask the built-in assistant to draw it for you.
 
-Signed-in people can ask a built-in assistant to draw flows, sort notes, or chart numbers. See [how the assistant works](docs/phase-6-assistant.md).
+![The home page, which is itself a board visitors can play with](docs/images/home.png)
+
+- **Live collaboration:** cursors, presence, and edits over Socket.IO, with editor and viewer roles. Edits to different items merge, and undo never reverts a teammate.
+- **AI assistant:** draws flows, groups notes, and charts numbers. A LangGraph workflow pauses so a person approves every change. See [how it works](docs/phase-6-assistant.md).
+- **Open to outside agents:** the same board tools are offered through WebMCP, where the browser supports it.
+- **A full editor:** sticky notes, handwriting, shapes, pen, images, emoji, four chart types, templates, and PNG or SVG export.
+
+![The assistant previewing a launch plan before it is added to the board](docs/images/assistant.png)
+
+**Built with** React, SVG, Express, Socket.IO, Postgres, LangGraph, and Gemini, with Neon for the database, sign-in, and private file storage.
 
 ## Run locally
 
@@ -17,13 +26,20 @@ Open [Canvas on localhost](http://localhost:4173). The sample board works withou
 
 With Chrome and the Postgres command-line tools installed, run `npm run build && npm run demo:collaboration`. The command prints one board link per identity. Open Maya's link as owner and Alex's as editor. Edit either canvas, move a pointer, or change Alex's role from Maya's Share dialog. The demo uses a disposable local database, a signed local identity fixture, and in-memory image storage. Stop the command with Control+C when finished.
 
-## Public preview
+## Deploy
 
-[render.yaml](render.yaml) describes a single free Render web service. It serves React, Express, and Socket.IO together and checks `/healthz` on startup. Configure the Neon environment variables shown in the blueprint, use a dedicated preview branch, and add the final origin to both Neon Auth's trusted domains and the private bucket's CORS rules. Board creation defaults to 20 boards per account and 150 across the project. The PostgreSQL transaction enforces these limits across concurrent requests.
+[render.yaml](render.yaml) describes one free Render web service that serves the React app, the API, and Socket.IO together.
+
+1. In Render, choose **New > Blueprint** and connect this repository.
+2. Enter the values it asks for, using the Neon **production** branch. `.env.example` lists them.
+3. Once the site has an address, allow sign-in from it: `neon neon-auth domain add https://YOUR-SITE.onrender.com --branch production`
+
+Database migrations run when the server starts. Deploys are manual: after pushing, use **Manual Deploy** in Render.
 
 ## Neon setup
 
-The linked Neon branch is described in the local `.neon` configuration. From a linked checkout with the Neon CLI authenticated, run `neon deploy` to apply [neon.ts](neon.ts) and pull its environment variables. Add the app origin to Neon Auth's trusted domains. On the private `uploads` bucket, allow browser `PUT` requests with the `Content-Type` header from that same origin. The Express server applies the database migrations at startup. 
+The linked Neon branch is described in the local `.neon` configuration. From a linked checkout with the Neon CLI authenticated, run `neon deploy` to apply [neon.ts](neon.ts) and pull its environment variables. Add the app origin to Neon Auth's trusted domains. On the private `uploads` bucket, allow browser `PUT` requests with the `Content-Type` header from that same origin. The Express server applies the database migrations at startup.
+
 ### Development and production branches
 
 Local work uses the Neon `development` branch, which has its own database, accounts, and files. Switch with `neon checkout development && neon env pull`. The live and media suites refuse to run against `production`.
@@ -41,10 +57,9 @@ Local work uses the Neon `development` branch, which has its own database, accou
 
 Request counts are held in memory, which suits the single free instance this app targets.
 
-### Before the first deployment
+### Before sharing the site
 
-- Set the production Neon values in Render. They differ from the development ones.
-- Add the Render URL to Neon Auth's trusted domains and to the production bucket's CORS rules.
+- If the storage bucket limits which sites can upload, add the Render address to its CORS rules.
 - On the production branch, run `neon neon-auth config email-password update --revoke-sessions-on-password-reset --branch production` so a reset signs out old sessions.
 - Set `GEMINI_API_KEY` and `DEMO_EMAILS`. Check the key's real daily limit in Google AI Studio and keep `ASSISTANT_CALLS_PER_DAY` below it. The limit is shared by every app in the same Google project.
 - Create the demo account on the production site straight after deploying, so nobody else can register its address.

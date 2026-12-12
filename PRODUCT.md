@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-PostgreSQL, Express, React and Node.js. The editor uses SVG, collaboration uses Socket.IO, the five AI actions use Gemini, and uploaded images live in Neon Object Storage. Neon managed Auth handles email and password sign-up and login. The backend verifies access tokens using Neon Auth's public signing keys (JWKS).
+PostgreSQL, Express, React and Node.js. The editor uses SVG, collaboration uses Socket.IO, the assistant uses Gemini through LangGraph, and uploaded images live in Neon Object Storage. Neon managed Auth handles email and password sign-up and login. The backend verifies access tokens using Neon Auth's public signing keys (JWKS).
 
 ## Users and purpose
 
@@ -18,12 +18,12 @@ Anyone can open the read-only sample board and explore it before signing in. Sig
 
 ## Operating constraints
 
-The public demo must cost zero and enforce hard usage limits. The app and project documentation live in this repository. Codex and Impeccable implement each screen against its real API and compare it side by side with the supplied design.
+The public demo must cost zero and enforce hard usage limits. The app and project documentation live in this repository. Codex and Impeccable implement each screen against its real API and check it against DESIGN.md.
 
-## Visual reference
+## Visual design
 
-The [original collage](docs/reference/ui-reference.png) establishes the dashboard, editor, contextual controls, and the visible portion of the landing page. The diagram, chameleon study and whale study show the range of material a board can hold. The full landing page, authentication screens, narrow layouts and several panel states still need references or an agreed interpretation.
+[DESIGN.md](DESIGN.md) records the colors, type, logo, and layout rules the screens follow.
 
 ## Scope and acceptance
 
-The [phased build plan](docs/build-plan.md) covers drawing, editing, charts and media, private sharing, live collaboration, all five AI actions, dashboard previews and PNG/SVG export. Phase acceptance includes a repeatable user journey on real saved data.
+The [phased build plan](docs/build-plan.md) covers drawing, editing, charts and media, private sharing, live collaboration, the AI assistant, dashboard previews and PNG/SVG export. Phase acceptance includes a repeatable user journey on real saved data.

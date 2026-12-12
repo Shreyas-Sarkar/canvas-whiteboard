@@ -1,7 +1,7 @@
 {
   "name": "canvas-whiteboard",
   "version": "1.0.0",
-  "description": "",
+  "description": "A real-time collaborative whiteboard with a built-in AI assistant",
   "scripts": {
     "test": "node --test tests/integration/*.test.js",
     "build": "vite build",
@@ -17,7 +17,7 @@
     "test:invite": "node --test tests/e2e/invite-signup.test.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Shreyas Sarkar",
   "license": "ISC",
   "type": "module",
   "dependencies": {
