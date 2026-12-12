@@ -368,6 +368,14 @@ export function useEditing({ draft, setDraft, tool, setTool, enabled, keyboard =
       setSelectedIds([element.id]);
       return true;
     },
+    // Puts a whole set of changes on the board as one step, so one undo takes all of it back.
+    replaceElements: (elements, select = []) => {
+      if (elements.length > maxElements || !elements.every(validElement) || !commit({ elements })) return false;
+      setTool('select');
+      setSelectedIds(select);
+      return true;
+    },
+    selectedIds: selection.map(item => item.id),
     updateElement: element => {
       if (validElement(element)) {
         commit({ elements: draft.elements.map(current => current.id === element.id ? element : current) });

@@ -75,6 +75,14 @@ test('existing items can be reworded, grouped, and removed by reference', () => 
   assert.ok(describeBoard(board).some(item => item.text === 'Login is slow' && item.color === 'pink'));
 });
 
+test('grouping notes clears headings it empties, and keeps headings that still label something', () => {
+  const ideas = runBoardTool('add_sticky_notes', [], { title: 'Old heading', notes: [{ text: 'One' }, { text: 'Two' }] }).elements;
+  const board = runBoardTool('add_sticky_notes', ideas, { title: 'Still used', notes: [{ text: 'Stays' }] }).elements;
+  const refs = board.filter(item => ['One', 'Two'].includes(item.text)).map(item => refOf(item.id));
+  const texts = runBoardTool('arrange_items', board, { groups: [{ heading: 'New', refs }] }).elements.map(item => item.text);
+  assert.deepEqual(texts.sort(), ['New', 'One', 'Stays', 'Still used', 'Two']);
+});
+
 test('bad model output is refused with a reason it can act on', () => {
   const refused = [
     ['unknown', {}, /no tool/], ['add_sticky_notes', { notes: [] }, /at least one/], ['add_sticky_notes', null, /at least one/],

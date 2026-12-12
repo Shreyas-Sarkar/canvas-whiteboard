@@ -71,6 +71,32 @@ async function api(path, method = 'GET', body) {
   return response.status === 204 ? null : response.json();
 }
 
+// Reads the assistant's progress as it happens. The last line holds the answer.
+async function askAssistant(path, body, { signal, onStep }) {
+  const token = await getBoardToken();
+  if (!token) throw Error('Sign in to use the assistant.');
+  const response = await fetch('/api/boards' + path, {
+    method: 'POST', signal, body: JSON.stringify(body),
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+  });
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffered = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    buffered += value ?? '';
+    const lines = buffered.split('\n');
+    buffered = done ? '' : lines.pop();
+    for (const line of lines.filter(Boolean)) {
+      let event;
+      try { event = JSON.parse(line); } catch { throw Error('The assistant is unavailable right now.'); }
+      if (event.error) throw Error(event.error);
+      if (event.step) onStep(event.step);
+      if (event.done) return event;
+    }
+    if (done) throw Error('The connection dropped. Try again.');
+  }
+}
+
 async function openNewBoard(id) {
   await api('', 'POST', { id });
   const starter = templateBoard(query.get('template'));
@@ -348,6 +374,8 @@ export default function App() {
         requestMembers={(method, suffix, body) => api('/' + id + '/members' + suffix, method, body)}
         imageStorage={imageStorage}
         requestImage={(method, suffix, body) => api('/' + id + '/image' + suffix, method, body)}
+        requestAssistant={(method, suffix, body) => api('/' + id + '/assistant' + suffix, method, body)}
+        askAssistant={(body, options) => askAssistant('/' + id + '/assistant', body, options)}
         requestAssets={(method, suffix, body) => api('/' + id + '/assets' + suffix, method, body)}
         onImageUploaded={image => setBoard(current => current && ({ ...current, ...image }))}
         onAssetUploaded={asset => setBoard(current => current && ({ ...current, assets: { ...current.assets, [asset.id]: asset.url } }))}

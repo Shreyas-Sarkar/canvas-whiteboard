@@ -73,7 +73,7 @@ export function assistantRoutes(pool) {
       const input = {
         contents: { replace: [...recentHistory(earlier), { role: 'user', parts: [{ text }] }] },
         board: { title: board.title, elements, selected: selectedRefs(elements, selected) },
-        working: elements, summaries: [], calls: 0, reply: '', change: null,
+        working: elements, summaries: [], again: false, calls: 0, reply: '', change: null,
       };
       for await (const event of await graph.stream(input, { ...config, streamMode: 'custom' })) send(event);
 

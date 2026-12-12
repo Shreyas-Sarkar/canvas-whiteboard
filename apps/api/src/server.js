@@ -30,6 +30,10 @@ if (pool) {
 const { notifyBoard, notifyAccess, notifyDeleted } = boardSockets(server, { pool, keys, authOrigin });
 app.disable('x-powered-by');
 app.use(securityHeaders({ authUrl, storageUrl: process.env.AWS_ENDPOINT_URL_S3 }));
+// Lets AI agents in trial browsers use the board tools. The token is free and tied to the site's address.
+if (process.env.WEBMCP_ORIGIN_TRIAL_TOKEN) {
+  app.use((_, res, next) => { res.append('Origin-Trial', process.env.WEBMCP_ORIGIN_TRIAL_TOKEN); next(); });
+}
 app.get('/healthz', (_, res) => res.json({ status: 'ok' }));
 app.get('/api/config', (_, res) => res.json({ authUrl: authUrl || null, imageStorage: storageConfigured }));
 app.use('/api/boards', boardRoutes({ pool, keys, authOrigin, notifyBoard, notifyAccess, notifyDeleted }));

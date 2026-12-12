@@ -37,6 +37,16 @@ export function extent(elements) {
   return { left, top, right: Math.max(...elements.map(item => item.x + item.w)), bottom: Math.max(...elements.map(item => item.y + item.h)) };
 }
 
+// Headings whose notes are all moving away would be left labelling empty space.
+function emptiedHeadings(elements, moving) {
+  return elements.filter(heading => {
+    if (heading.type !== 'text' || (heading.fontSize ?? 0) < 26 || moving.has(heading.id)) return false;
+    const bottom = heading.y + heading.h;
+    const below = elements.filter(item => item !== heading && item.y >= bottom - 20 && item.y < bottom + 60 && item.x < heading.x + Math.max(heading.w, 400) && item.x + item.w > heading.x - 20);
+    return below.length > 0 && below.every(item => moving.has(item.id));
+  }).map(heading => heading.id);
+}
+
 // New work goes beside what is already there, on whichever side keeps the board closer to screen shape.
 function openSpot(elements) {
   const bounds = extent(elements);
@@ -188,7 +198,8 @@ export const boardTools = [
         }
         updated.set(item.id, next);
       }
-      return { updated: [...updated.values()], summary: `Changed ${updated.size} ${updated.size === 1 ? 'item' : 'items'}` };
+      const changed = [...updated.values()].filter(item => JSON.stringify(item) !== JSON.stringify(elements.find(old => old.id === item.id)));
+      return { updated: changed, summary: `Changed ${changed.length} ${changed.length === 1 ? 'item' : 'items'}` };
     },
   },
   {
@@ -204,8 +215,10 @@ export const boardTools = [
       const all = columns.flatMap(column => column.items);
       if (new Set(all.map(item => item.id)).size !== all.length) throw new BoardToolError('Put each item in one group only.');
       const ids = new Set(all.map(item => item.id));
-      const [x, y] = openSpot(elements.filter(item => !ids.has(item.id)));
-      const start = elements.length === all.length ? [extent(all).left, extent(all).top] : [x, y];
+      const removed = emptiedHeadings(elements, ids);
+      const staying = elements.filter(item => !ids.has(item.id) && !removed.includes(item.id));
+      const [x, y] = openSpot(staying);
+      const start = !staying.length ? [extent(all).left, extent(all).top] : [x, y];
       const added = [];
       const updated = [];
       let left = start[0];
@@ -217,7 +230,7 @@ export const boardTools = [
         for (const item of items) { updated.push({ ...item, x: left, y: top, rotation: 0 }); top += item.h + 20; }
         left += width + 44;
       }
-      return { added, updated, summary: `Arranged ${all.length} items` };
+      return { added, updated, removed, summary: `Arranged ${all.length} items` };
     },
   },
   {

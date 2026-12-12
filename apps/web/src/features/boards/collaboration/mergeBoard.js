@@ -4,7 +4,7 @@ function canonical(value) {
     : item);
 }
 
-function equal(a, b) {
+export function equal(a, b) {
   return a === b || canonical(a) === canonical(b);
 }
 

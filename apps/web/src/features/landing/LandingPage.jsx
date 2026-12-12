@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import Elements from '../boards/elements/Elements';
 import { accent } from '../../shared/accent';
 import Brand, { Mark, wasSignedIn } from '../../shared/Brand';
+import { AssistantReplay } from './AssistantReplay';
 import { PlayBoard } from './PlayBoard';
 import './landing.css';
 
@@ -100,6 +101,7 @@ export function LandingPage() {
         <section className="hero">
           <PlayBoard key={String(compact)} compact={compact}>{pitch}</PlayBoard>
         </section>
+        <AssistantReplay />
         <section className="features" aria-labelledby="features-title">
           <h2 id="features-title">Everything the conversation needs, on one surface.</h2>
           <div className="cells">

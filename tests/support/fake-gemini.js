@@ -15,7 +15,10 @@ export async function startFakeGemini(t) {
     if (reply.status) return res.writeHead(reply.status).end(JSON.stringify({ error: { status: 'TEST' } }));
     const content = reply.empty ? undefined : {
       role: 'model',
-      parts: [].concat(reply.call ? { functionCall: { id: 'call-' + requests.length, name: reply.call[0], args: reply.call[1] }, thoughtSignature: 'signature' } : { text: reply.text }),
+      parts: [
+        ...(reply.text ? [{ text: reply.text }] : []),
+        ...(reply.call ? [{ functionCall: { id: 'call-' + requests.length, name: reply.call[0], args: reply.call[1] }, thoughtSignature: 'signature' }] : []),
+      ],
     };
     res.end(JSON.stringify({ candidates: [{ content }] }));
   });

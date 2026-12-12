@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { ArrowLeft, ChartNoAxesColumn, Eye, Minus, Plus } from 'lucide-react';
 import { Artwork } from './Artwork';
 import Elements from './elements/Elements';
-import { boardBounds, defaultStyle, elementBounds, fromNotes } from './elements/geometry';
+import { boardBounds, defaultStyle, elementBounds, fromNotes, selectionBounds } from './elements/geometry';
 import Selection from './editing/Selection';
 import { useEditing } from './editing/useEditing';
 import { BackgroundControls, HistoryControls, PropertiesBar, ToolRail } from './controls/BoardControls';
@@ -12,6 +12,11 @@ import { EmojiPicker } from './media/EmojiPicker';
 import { ImageUpload } from './media/ImageUpload';
 import { ExportMenu } from './export/ExportMenu';
 import { ShareBoard } from './collaboration/ShareBoard';
+import { runBoardTool } from '../../../../../packages/board-tools/index.js';
+import { useBoardAgentTools } from './assistant/agent-tools';
+import { Assistant } from './assistant/Assistant';
+import { settleProposal } from './assistant/proposal';
+import { ProposalPreview } from './assistant/ProposalPreview';
 import { PeerCursors, Presence } from './collaboration/Presence';
 import { boardContent, mergeBoard } from './collaboration/mergeBoard';
 import Brand from '../../shared/Brand';
@@ -51,7 +56,7 @@ const emptyAssets = Object.freeze({});
 
 export default function Editor({
   board, onSave, onCreate, presence, requestMembers, imageStorage,
-  requestImage, requestAssets, onImageUploaded, onAssetUploaded,
+  requestImage, requestAssets, requestAssistant, askAssistant, onImageUploaded, onAssetUploaded,
 }) {
   const sample = !board;
   const canvas = useRef(null);
@@ -82,16 +87,22 @@ export default function Editor({
   const [chart, setChart] = useState(null);
   const [emoji, setEmoji] = useState('');
   const [mediaError, setMediaError] = useState('');
+  const [assistant, setAssistant] = useState(null);
+  const [proposal, setProposal] = useState(null);
+  const [agentNotice, setAgentNotice] = useState('');
+  const thread = useRef(null);
   const viewer = board?.role === 'viewer';
   const canSave = !sample && !viewer;
   const readOnly = !canSave || phone;
-  const canPan = readOnly || tool === 'hand';
+  // While a proposal is on screen the board can be explored but not edited.
+  const reviewing = Boolean(proposal) && !readOnly;
+  const canPan = readOnly || reviewing || tool === 'hand';
   const dirty = draft !== persisted;
   const saveError = conflict ? saveConflictMessage : error;
   const imageUrl = board?.image_url;
   const assets = board?.assets ?? emptyAssets;
   const editing = useEditing({
-    draft, setDraft, tool, setTool, assets, enabled: !readOnly, zoom: view.z,
+    draft, setDraft, tool, setTool, assets, enabled: !readOnly, keyboard: !reviewing, zoom: view.z,
     resolveAsset: imageStorage ? async id => onAssetUploaded(await requestAssets('GET', '/' + id)) : undefined,
     onClipboardError: setMediaError,
     onPlace: point => insertMedia('emoji', { emoji }, [64, 64], point),
@@ -115,6 +126,7 @@ export default function Editor({
     setChart(null);
     setEmoji('');
     setMediaError('');
+    setProposal(null);
     resetHistory();
   }, [viewer, discardInteraction, resetHistory]);
 
@@ -131,15 +143,74 @@ export default function Editor({
     else rebaseHistory(draft, remote);
   }, [board, saving, dirty, draft, viewer, chart, editingBusy, resetHistory, rebaseHistory]);
 
-  function frameBoard([left, top, boardWidth, boardHeight], topInset = 47) {
+  useEffect(() => {
+    if (readOnly || !requestAssistant) return;
+    let current = true;
+    requestAssistant('GET', '').then(status => { if (current) setAssistant(status); }).catch(() => {});
+    return () => { current = false; };
+  }, [readOnly, board?.id]);
+
+  const latest = useRef({});
+  latest.current = { draft, dirty, conflict };
+
+  async function askForChange(message, options) {
+    void save();
+    // The assistant reads the saved board, so give the latest edit a moment to arrive.
+    for (let wait = 0; wait < 20 && latest.current.dirty && !latest.current.conflict; wait += 1) {
+      await new Promise(resolve => { setTimeout(resolve, 150); });
+    }
+    const base = latest.current.draft.elements;
+    const answer = await askAssistant({ message, selected: editing.selectedIds, threadId: thread.current }, options);
+    thread.current = answer.threadId;
+    setAssistant(current => ({ ...current, ...answer.usage }));
+    if (answer.change) {
+      editing.setActiveTool('select');
+      setProposal({ change: answer.change, base, view });
+      const touched = new Set(answer.change.removed);
+      const area = selectionBounds([...answer.change.added, ...answer.change.updated, ...base.filter(item => touched.has(item.id))]);
+      const everything = selectionBounds([...base, ...answer.change.added, ...answer.change.updated]);
+      // Show the whole board when it is not much bigger than the change, so nothing nearby is cut off.
+      frameBoard(everything[2] * everything[3] < 3 * area[2] * area[3] ? everything : area, 64, 440);
+    }
+    return answer;
+  }
+
+  function decideProposal(accepted) {
+    const { change, base, view: before } = proposal;
+    setProposal(null);
+    requestAssistant('POST', `/${thread.current}/decision`, { accepted }).catch(() => {});
+    if (!accepted) {
+      setView(before);
+      return 'Discarded';
+    }
+    const { elements, settled, skipped } = settleProposal(change, base, draft.elements);
+    if (!editing.replaceElements(elements, settled.added.map(item => item.id))) return 'This didn’t fit on the board';
+    return skipped ? `Added. ${skipped} ${skipped === 1 ? 'item was' : 'items were'} left alone because a teammate changed them.` : 'On the board. Undo takes it all back.';
+  }
+
+  useBoardAgentTools({
+    enabled: Boolean(board) && !readOnly,
+    readBoard: () => draft,
+    runTool(name, args) {
+      if (reviewing || editingBusy || chart) throw Error('The person using this board is in the middle of something. Try again shortly.');
+      const { elements, change, summary } = runBoardTool(name, draft.elements, args);
+      if (!editing.replaceElements(elements, (change.added ?? []).map(item => item.id))) throw Error('The board could not take that change.');
+      const changed = [...(change.added ?? []), ...(change.updated ?? [])];
+      if (changed.length) frameBoard(selectionBounds(changed), 64);
+      setAgentNotice(summary);
+      return `${summary}. The change is on the board and can be undone.`;
+    },
+  });
+
+  function frameBoard([left, top, boardWidth, boardHeight], topInset = 47, rightInset = 24) {
     const { clientWidth: width, clientHeight: height } = canvas.current;
     const rail = canvas.current.parentElement.querySelector('.board-tool-rail');
     const leftInset = rail ? Math.max(24, rail.offsetLeft + rail.offsetWidth + 12) : 24;
     const availableHeight = Math.max(1, height - topInset - 47);
-    const z = Math.min(1.35, Math.max(1, width - leftInset - 24) / boardWidth, availableHeight / boardHeight);
+    const z = Math.min(1.35, Math.max(1, width - leftInset - rightInset) / boardWidth, availableHeight / boardHeight);
     setView({
       z,
-      x: Math.max(leftInset, (width - boardWidth * z) / 2) - left * z,
+      x: (rightInset > 24 ? leftInset + (width - leftInset - rightInset - boardWidth * z) / 2 : Math.max(leftInset, (width - boardWidth * z) / 2)) - left * z,
       y: topInset + (availableHeight - boardHeight * z) / 2 - top * z,
     });
   }
@@ -356,6 +427,10 @@ export default function Editor({
     void save();
   }
 
+  // Removed items stay visible, crossed out, until the change is accepted.
+  const previewed = reviewing ? settleProposal({ ...proposal.change, removed: [] }, proposal.base, draft.elements) : null;
+  if (previewed) previewed.settled.removed = proposal.change.removed;
+
   return (
     <main className="editor">
       <h1 className="visually-hidden">{sample ? 'Sample board' : 'Board editor'}</h1>
@@ -380,10 +455,10 @@ export default function Editor({
             />
           </>
         )}
-        {!readOnly && <HistoryControls canUndo={editing.canUndo} canRedo={editing.canRedo} onUndo={editing.undo} onRedo={editing.redo} />}
+        {!readOnly && <HistoryControls canUndo={editing.canUndo && !reviewing} canRedo={editing.canRedo && !reviewing} onUndo={editing.undo} onRedo={editing.redo} />}
         <span className="spacer" />
         {presence && <Presence peers={presence.peers} connected={presence.connected} stale={presence.stale} />}
-        {!readOnly && <BackgroundControls background={draft.background} onBackground={editing.changeBackground} />}
+        {!readOnly && !reviewing && <BackgroundControls background={draft.background} onBackground={editing.changeBackground} />}
         {!sample && <ExportMenu
           elements={draft.elements}
           background={draft.background}
@@ -430,9 +505,10 @@ export default function Editor({
             {sample ? <Artwork /> : (
               <>
                 <BoardImageArtwork imageUrl={imageUrl} />
-                <Elements elements={editing.visible} assets={assets} />
+                <Elements elements={previewed?.elements ?? editing.visible} assets={assets} />
+                {reviewing && <ProposalPreview change={previewed.settled} elements={draft.elements} zoom={view.z} />}
                 {presence && <PeerCursors peers={presence.peers} zoom={view.z} />}
-                {!readOnly && <Selection bounds={editing.selectedBounds} marquee={editing.marquee} zoom={view.z} />}
+                {!readOnly && !reviewing && <Selection bounds={editing.selectedBounds} marquee={editing.marquee} zoom={view.z} />}
               </>
             )}
           </g>
@@ -444,16 +520,16 @@ export default function Editor({
         <ToolRail
           tool={canPan ? 'hand' : tool}
           onTool={next => { setEmoji(''); setMediaError(''); editing.setActiveTool(next); }}
-          readOnly={readOnly}
+          readOnly={readOnly || reviewing}
           onFit={fitBoard}
         >
-          {!readOnly && <EmojiPicker onPick={value => {
+          {!readOnly && !reviewing && <EmojiPicker onPick={value => {
             setEmoji(value);
             setMediaError('');
             editing.setActiveTool('emoji');
           }} />}
-          {!readOnly && <Icon title="Insert chart" onClick={() => setChart({})}><ChartNoAxesColumn /></Icon>}
-          {!readOnly && imageStorage && <ImageUpload request={requestAssets} onUploaded={uploadedImage}
+          {!readOnly && !reviewing && <Icon title="Insert chart" onClick={() => setChart({})}><ChartNoAxesColumn /></Icon>}
+          {!readOnly && !reviewing && imageStorage && <ImageUpload request={requestAssets} onUploaded={uploadedImage}
             canPlace={dimensions => editing.canInsertElement(createMedia('image', { assetId: pendingImageId }, imageSize(dimensions)))} />}
           {!sample && imageUrl && (
             <BoardImageToolbar
@@ -465,7 +541,7 @@ export default function Editor({
             />
           )}
         </ToolRail>
-        {!readOnly && !edit && (
+        {!readOnly && !reviewing && !edit && (
           <PropertiesBar
             tool={editing.selectionType ?? tool}
             style={editing.style}
@@ -483,13 +559,30 @@ export default function Editor({
           <Icon title="Zoom in" onClick={() => zoomInPlace(1.25)}><Plus /></Icon>
         </div>
 
-        {!readOnly && !draft.elements.length && tool === 'sticky' && !edit && (
+        {!readOnly && !reviewing && !draft.elements.length && tool === 'sticky' && !edit && (
           <div className="hint">Click the canvas to place your first sticky note.</div>
         )}
         {!readOnly && tool === 'emoji' && emoji && (
           <div className="hint" role="status">
             Click the canvas to place {emoji}.
             {' '}<button type="button" onClick={() => { setEmoji(''); editing.setActiveTool('select'); }}>Cancel</button>
+          </div>
+        )}
+        {!readOnly && assistant?.enabled && (
+          <Assistant
+            usage={assistant.demo || assistant.limit ? assistant : null}
+            ask={askForChange}
+            itemCount={draft.elements.length}
+            selectionCount={editing.selectionCount}
+            pending={reviewing}
+            onDecide={decideProposal}
+          />
+        )}
+        {agentNotice && !readOnly && (
+          <div className="hint agent-notice" role="status">
+            <span>An AI agent changed this board: {agentNotice}.</span>
+            <button type="button" onClick={() => { editing.undo(); setAgentNotice(''); }}>Undo</button>
+            <button type="button" onClick={() => setAgentNotice('')}>OK</button>
           </div>
         )}
         {mediaError && <div className="alert" role="alert">{mediaError}</div>}
