@@ -48,4 +48,6 @@ app.use((error, req, res, next) => {
 });
 
 const port = Number(process.env.PORT || 4173);
-server.listen(port, process.env.HOST || '127.0.0.1', () => console.log('Canvas running on port', port));
+// Render sets RENDER and can only reach a server that listens on every address. Locally it stays private.
+const host = process.env.HOST || (process.env.RENDER ? '0.0.0.0' : '127.0.0.1');
+server.listen(port, host, () => console.log('Canvas running on port', port));
