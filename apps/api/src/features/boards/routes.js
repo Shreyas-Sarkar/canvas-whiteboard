@@ -13,6 +13,7 @@ import { boardCreationLimits, createBoard } from './create-board.js';
 import { deleteBoard } from './delete-board.js';
 import { listBoardPreviews } from './board-library.js';
 import { imageRoutes } from './image-routes.js';
+import { requestImageCleanup } from './image-versions.js';
 import { memberRoutes } from './member-routes.js';
 
 const boardFields = `b.id, b.title, b.notes, b.elements, b.background, b.revision, b.updated_at,
@@ -91,6 +92,7 @@ export function boardRoutes({ pool, keys, authOrigin, notifyBoard = () => {}, no
 
   router.delete('/:id', async (req, res) => {
     const { status, emails } = await deleteBoard(pool, req.params.id, req.identity);
+    if (status === 204) requestImageCleanup();
     if (status === 204) await notifyDeleted(req.params.id, [req.identity.email, ...emails]);
     return res.sendStatus(status);
   });

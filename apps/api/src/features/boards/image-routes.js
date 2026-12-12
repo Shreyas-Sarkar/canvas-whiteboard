@@ -11,7 +11,7 @@ import {
 import {
   boardAccessFilter, boardAccessJoin, boardAccessParams, boardRoleColumn, canEditBoard, lockBoardRole,
 } from './access.js';
-import { removeRetiredImage } from './image-versions.js';
+import { removeRetiredImage, requestImageCleanup } from './image-versions.js';
 
 export function imageRoutes(pool, notifyBoard) {
   const router = Router({ mergeParams: true });
@@ -106,10 +106,13 @@ export function imageRoutes(pool, notifyBoard) {
         await connection.query('DELETE FROM board_image_versions WHERE board_id=$1 AND version=$2', [id, candidate]).catch(() => {});
       }
       connection.release();
+      // A failed write leaves a file behind to remove later.
+      if (attemptedWrite && !result) requestImageCleanup(60_000);
     }
     if (changed) await notifyBoard(id);
     if (previousVersion) await removeRetiredImage(pool, id, previousVersion).catch(error => {
       console.warn('Could not remove a superseded board image', error.name);
+      requestImageCleanup(60_000);
     });
     return res.json(result);
   });

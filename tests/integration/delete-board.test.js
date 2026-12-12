@@ -42,13 +42,14 @@ test('only the owner can delete a board, and its stored files are removed', asyn
   assert.equal(await status('', 'POST', { id }), 409);
 
   Object.assign(process.env, storageEnv);
-  const { removeDeletedBoardFiles } = await import('../../apps/api/src/features/boards/delete-board.js');
+  const { cleanUpImages } = await import('../../apps/api/src/features/boards/image-versions.js');
   const pool = new pg.Pool({ connectionString: databaseUrl });
   try {
-    await removeDeletedBoardFiles(pool);
+    const wait = await cleanUpImages(pool);
+    assert.ok(wait > 4 * 60_000 && wait <= 5 * 60_000, 'asks to be woken when the files are due');
     assert.equal((await fetch(files[0])).status, 200, 'files stay until signed upload links have expired');
     await pool.query("UPDATE deleted_boards SET cleanup_after=now() - interval '1 second'");
-    await removeDeletedBoardFiles(pool);
+    assert.equal(await cleanUpImages(pool), null, 'nothing left, so the database can sleep');
     for (const url of files) assert.equal((await fetch(url)).status, 404);
     assert.equal((await fetch(kept)).status, 200);
     assert.equal((await pool.query('SELECT 1 FROM deleted_boards')).rowCount, 0);

@@ -49,6 +49,8 @@ Request counts are held in memory, which suits the single free instance this app
 - Set `GEMINI_API_KEY` and `DEMO_EMAILS`. Check the key's real daily limit in Google AI Studio and keep `ASSISTANT_CALLS_PER_DAY` below it. The limit is shared by every app in the same Google project.
 - Create the demo account on the production site straight after deploying, so nobody else can register its address.
 - To let AI agents in Chrome use the board tools, register the site for the WebMCP origin trial and set `WEBMCP_ORIGIN_TRIAL_TOKEN`.
+- A free Render service sleeps after 15 minutes without visitors and takes about a minute to wake. To keep it up, point a free uptime monitor at `https://YOUR-SITE.onrender.com/healthz` every 5 or 10 minutes. One always-on service fits in Render's 750 free hours a month, but a second one in the same workspace would not.
+- `/healthz` never touches the database, and background cleanup only runs when a file is due, so Neon can still sleep while the server stays awake.
 - Neon's shared email sender suits a demo. Configure custom SMTP before inviting real users.
 
 ## Source layout
