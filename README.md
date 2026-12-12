@@ -2,6 +2,8 @@
 
 Canvas is a React and Express whiteboard backed by Neon Postgres, managed Auth, and private Object Storage. The public sample can be explored without an account. Sign-up opens a blank private board with the sticky-note tool selected.
 
+Signed-in people can ask a built-in assistant to draw flows, sort notes, or chart numbers. See [how the assistant works](docs/phase-6-assistant.md).
+
 ## Run locally
 
 ```sh
@@ -34,6 +36,8 @@ Local work uses the Neon `development` branch, which has its own database, accou
 | `MAX_BOARDS_PER_PROJECT` | 150 | Boards across the whole app |
 | `MAX_REQUESTS_PER_MINUTE` | 600 | API requests per account |
 | `MAX_CHANGES_PER_TEN_MINUTES` | 60 | Board creation, invites, and upload starts per account |
+| `ASSISTANT_MESSAGES_PER_DAY` | 10 | Assistant messages per account. Accounts in `DEMO_EMAILS` are exempt. |
+| `ASSISTANT_CALLS_PER_DAY` | 400 | Gemini calls across the whole app. The last quarter is kept for demo accounts. |
 
 Request counts are held in memory, which suits the single free instance this app targets.
 
@@ -42,6 +46,9 @@ Request counts are held in memory, which suits the single free instance this app
 - Set the production Neon values in Render. They differ from the development ones.
 - Add the Render URL to Neon Auth's trusted domains and to the production bucket's CORS rules.
 - On the production branch, run `neon neon-auth config email-password update --revoke-sessions-on-password-reset --branch production` so a reset signs out old sessions.
+- Set `GEMINI_API_KEY` and `DEMO_EMAILS`. Check the key's real daily limit in Google AI Studio and keep `ASSISTANT_CALLS_PER_DAY` below it. The limit is shared by every app in the same Google project.
+- Create the demo account on the production site straight after deploying, so nobody else can register its address.
+- To let AI agents in Chrome use the board tools, register the site for the WebMCP origin trial and set `WEBMCP_ORIGIN_TRIAL_TOKEN`.
 - Neon's shared email sender suits a demo. Configure custom SMTP before inviting real users.
 
 ## Source layout
@@ -54,6 +61,8 @@ Request counts are held in memory, which suits the single free instance this app
 | `apps/api/src/services/` | Neon Object Storage client and signed URLs |
 | `apps/api/db/migrations/` | Postgres schema |
 | `tests/integration/` | Local Postgres and JWT authorization tests |
+| `apps/api/src/features/assistant/` | LangGraph workflow, daily limits, and streaming route |
+| `packages/board-tools/` | Board actions and diagram layout shared by the assistant and WebMCP |
 | `packages/board-elements/` | Element validation and legacy note conversion shared by web and API |
 | `.github/workflows/ci.yml` | Build, integration, and local browser suites on each push |
 | `tests/e2e/` | Chrome editing journey and Neon smoke test |
@@ -69,6 +78,7 @@ Request counts are held in memory, which suits the single free instance this app
 - `npm run build && npm run test:invite` uses Chrome with simulated Neon Auth responses to verify that invited users return to the shared board after sign-up, sign-in, and email verification.
 - `npm run build && npm run test:landing` plays with the home page board using a mouse and touch, with no database or account.
 - `npm run build && npm run test:invite` also covers resetting a forgotten password.
+- `npm run build && npm run test:assistant` covers previews, undo, teammate conflicts, retries, and WebMCP with a stand-in for Gemini, so it uses no quota.
 - `npm run test:live` requires Chrome and the running Neon-backed app. It creates a synthetic account, board, sticky note, and PNG on the configured branch and verifies sign-up, sign-in, reload, dashboard preview, and private image access. Those records remain on the branch.
 
-See the [product brief](PRODUCT.md), [phased build plan](docs/build-plan.md), [Phase 2 editing](docs/phase-2-editing.md), [Phase 3 media](docs/phase-3-media.md), and [Phase 4 collaboration](docs/phase-4-collaboration.md) for scope. AI follows the non-AI release.
+See the [product brief](PRODUCT.md), [phased build plan](docs/build-plan.md), [Phase 2 editing](docs/phase-2-editing.md), [Phase 3 media](docs/phase-3-media.md), and [Phase 4 collaboration](docs/phase-4-collaboration.md) for scope.

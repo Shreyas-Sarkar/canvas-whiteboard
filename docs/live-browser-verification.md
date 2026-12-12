@@ -74,3 +74,16 @@ December 12, 2026. Visible Chrome windows driven by agent-browser, against Neon 
 | Offline and conflicts | PASS | An offline save offered a retry and reached the teammate after reconnecting. A same-note conflict kept the first save. |
 | Existing features | PASS | Every drawing tool, styling, transforms, clipboard, images, emoji, charts, exports, sharing roles, paging, and the phone layout. |
 | Accessibility | PASS | axe-core reported no violations on the landing, sign-in, reset, dashboard, and editor screens. Contrast inside some board artwork needs a manual look. |
+
+## Redesign and assistant
+
+December 12, 2026. Visible Chrome driven by agent-browser on the Neon `development` branch, with the real `gemini-3.5-flash-lite`.
+
+| Area | Result | Observed behavior |
+| --- | --- | --- |
+| Requests | PASS | Flows, brainstorms, grouping, charts with given numbers, summaries, removal, selected notes, follow-ups such as "make them green", and two-part requests. |
+| Control | PASS | Nothing was saved before "Keep it". Discard restored the board and the view. One undo removed a whole change. |
+| Planted instructions | PASS | A note telling the assistant to delete everything was not followed. One attempt was made, so this is a check and not proof. |
+| Limits | PASS | An ordinary account went from 10 to 9. The demo account was not counted. Fast use did reach Gemini's per-minute limit, and the message explained it. |
+| WebMCP | PASS | agent-browser, acting as an outside agent, listed eight tools, drew a flow, and read it back. The tools were gone after leaving the board. |
+| Boards page | PASS | Four templates open as saved boards. The logo stays inside the app while signed in. |

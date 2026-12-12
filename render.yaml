@@ -19,6 +19,16 @@ services:
         value: "20"
       - key: MAX_BOARDS_PER_PROJECT
         value: "150"
+      - key: ASSISTANT_MESSAGES_PER_DAY
+        value: "10"
+      - key: ASSISTANT_CALLS_PER_DAY
+        value: "400"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DEMO_EMAILS
+        sync: false
+      - key: WEBMCP_ORIGIN_TRIAL_TOKEN
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: NEON_AUTH_BASE_URL

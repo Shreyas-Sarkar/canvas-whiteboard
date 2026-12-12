@@ -13,6 +13,7 @@
     "demo:collaboration": "node scripts/demo-collaboration.mjs",
     "test:collaboration": "node --test tests/e2e/collaboration.test.js",
     "test:landing": "node --test tests/e2e/landing.test.js",
+    "test:assistant": "node --test tests/e2e/assistant.test.js",
     "test:invite": "node --test tests/e2e/invite-signup.test.js"
   },
   "keywords": [],

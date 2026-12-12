@@ -80,6 +80,7 @@ async function openFixture(t, {
       verified = true;
       return route.fulfill({ json: { status: true, user: { ...session.user, emailVerified: true } } });
     }
+    if (path.endsWith('/assistant')) return route.fulfill({ json: { enabled: false } });
     if (path.startsWith('/api/boards')) {
       boardRequests.push({ path, method: request.method(), body: request.postDataJSON(), authorization: request.headers().authorization });
       if (path === '/api/boards') return route.fulfill({ json: { boards: [], total: 0, offset: 0, previousOffset: null, nextOffset: null } });

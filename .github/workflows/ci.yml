@@ -24,3 +24,4 @@ jobs:
       - run: npm run test:invite
       - run: npm run test:editing
       - run: npm run test:collaboration
+      - run: npm run test:assistant
