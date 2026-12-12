@@ -2,6 +2,8 @@
 
 A whiteboard for working things out. Sketch on it, edit together live, or ask the built-in assistant to draw it for you.
 
+**[Try it live](https://canvas-whiteboard-mvoe.onrender.com)**. The home page is a board you can play with, no account needed.
+
 ![The home page, which is itself a board visitors can play with](docs/images/home.png)
 
 - **Live collaboration:** cursors, presence, and edits over Socket.IO, with editor and viewer roles. Edits to different items merge, and undo never reverts a teammate.
