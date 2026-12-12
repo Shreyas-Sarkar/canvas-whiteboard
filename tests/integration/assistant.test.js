@@ -107,7 +107,12 @@ test('the assistant proposes board changes within permissions and daily limits',
     await request('', 'POST', { id: demoBoard }, demo.id);
     const demoPath = `/${demoBoard}/assistant`;
     assert.deepEqual(await (await request(demoPath, 'GET', undefined, demo.id)).json(), { enabled: true, demo: true });
-    for (let index = 0; index < 6; index += 1) assert.equal((await request(demoPath, 'POST', { message: 'hi' }, demo.id)).status, 200);
+    for (let index = 0; index < 6; index += 1) {
+      const response = await request(demoPath, 'POST', { message: 'hi' }, demo.id);
+      assert.equal(response.status, 200);
+      // Only one message runs at a time, so let each answer finish.
+      await response.text();
+    }
   });
 
   await t.test('gives the message back when Gemini fails, and handles one request at a time', async () => {
