@@ -273,7 +273,7 @@ test('two independent sessions share and edit one board, then enforce role chang
     const image = await request(path + '/image', 'POST', { size: bytes.length });
     assert.equal(image.status, 200);
     const { url } = await image.json();
-    const uploaded = await fetch(url, { method: 'PUT', body: bytes, headers: { 'Content-Type': 'image/png' } });
+    const uploaded = await fetch(new URL(url, base), { method: 'PUT', body: bytes, headers: { 'Content-Type': 'image/png' } });
     assert.equal(uploaded.status, 200);
     const completed = await request(path + '/image/complete', 'POST', { sha256: createHash('sha256').update(bytes).digest('hex') });
     assert.equal(completed.status, 200);
@@ -281,8 +281,8 @@ test('two independent sessions share and edit one board, then enforce role chang
   await replaceLegacyImage(png);
   const oldImage = await request(path + '/image', 'GET', undefined, guest.id);
   assert.equal(oldImage.status, 200);
-  const { url: oldImageUrl } = await oldImage.json();
-  const oldVersion = new URL(oldImageUrl).pathname.split('/').at(-1).replace(/\.png$/, '');
+  const oldImageUrl = new URL((await oldImage.json()).url, base);
+  const oldVersion = oldImageUrl.pathname.split('/').at(-1).replace(/\.png$/, '');
   assert.deepEqual(Buffer.from(await (await fetch(oldImageUrl)).arrayBuffer()), png);
 
   const editorLibrary = await editorSession.newPage();
@@ -316,7 +316,7 @@ test('two independent sessions share and edit one board, then enforce role chang
   assert.equal((await request(path + '/assets/' + imageAssetId, 'GET', undefined, guest.id)).status, 404);
   console.log('PASS live demotion blocks writes and revocation closes the open board and media access');
 
-  failedDeletePath = new URL(oldImageUrl).pathname;
+  failedDeletePath = oldImageUrl.pathname.replace('/api/media/', '/uploads/');
   await replaceLegacyImage(await makePng('#1b78df'));
   await replaceLegacyImage(await makePng('#cf241d'));
   const oldRead = await fetch(oldImageUrl);

@@ -4,7 +4,8 @@ import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { chromium, expect } from '@playwright/test';
+import { launchWithBlockedNeon } from '../support/blocked-neon.js';
+import { expect } from '@playwright/test';
 import pg from 'pg';
 import { DeleteObjectsCommand, ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3';
 import test from 'node:test';
@@ -45,7 +46,7 @@ test('uploads images, edits every chart type, transforms emoji and exports the f
   assert.equal((await request('', 'POST', { id: boardId })).status, 201);
   assert.equal((await request('', 'POST', { id: otherBoardId })).status, 201);
 
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await launchWithBlockedNeon([storageEnv.AWS_ENDPOINT_URL_S3]);
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
   page.on('pageerror', error => console.error('Browser:', error.message));
@@ -105,7 +106,12 @@ test('uploads images, edits every chart type, transforms emoji and exports the f
   const assetUrls = Object.values(withImages.assets);
   assert.equal(assetUrls.length, 2);
   for (const href of assetUrls) {
-    const unsigned = new URL(href);
+    const unsigned = new URL(href, base);
+    assert.equal(unsigned.origin, base);
+    assert.match(unsigned.pathname, /^\/api\/media\//);
+    const altered = new URL(href.replace(boardId, otherBoardId), base);
+    assert.equal((await page.request.get(altered.href)).status(), 403);
+    assert.equal((await page.request.put(unsigned.href, { data: png })).status(), 403);
     unsigned.search = '';
     const publicRead = await page.request.get(unsigned.href);
     assert.ok([401, 403, 404].includes(publicRead.status()), 'Unsigned asset read must be denied');
@@ -116,7 +122,7 @@ test('uploads images, edits every chart type, transforms emoji and exports the f
     revision: 0, elements: [first], title: 'Unauthorized image ref', background: 'dots',
   });
   assert.equal(stolen.status, 400);
-  console.log('PASS direct private Neon PNG and JPEG uploads, independent placement, and asset authorization');
+  console.log('PASS proxied private Neon PNG and JPEG uploads, independent placement, and asset authorization');
 
   await button('Add emoji').click();
   await button('Sparkles').click();
@@ -319,7 +325,11 @@ test('uploads images, edits every chart type, transforms emoji and exports the f
   const initialized = await request(path + '/assets/init', 'POST', init);
   assert.equal(initialized.status, 201);
   const { id: retryId, uploadUrl, headers } = await initialized.json();
-  assert.equal((await fetch(uploadUrl, { method:'PUT', headers, body: retryBytes })).status, 200);
+  const destination = new URL(uploadUrl, base);
+  assert.equal(destination.origin, base);
+  assert.equal((await fetch(destination)).status, 403);
+  assert.equal((await fetch(destination, { method: 'PUT', headers, body: retryBytes.subarray(1) })).status, 400);
+  assert.equal((await fetch(destination, { method:'PUT', headers, body: retryBytes })).status, 200);
   assert.equal((await request(path + '/assets/' + retryId + '/complete', 'POST')).status, 200);
   const retry = await request(path + '/assets/init', 'POST', init);
   assert.equal(retry.status, 200);

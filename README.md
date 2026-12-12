@@ -53,7 +53,7 @@ Database migrations run when the server starts. Deploys are manual: after pushin
 
 ## Neon setup
 
-The linked Neon branch is described in the local `.neon` configuration. From a linked checkout with the Neon CLI authenticated, run `neon deploy` to apply [neon.ts](neon.ts) and pull its environment variables. Add the app origin to Neon Auth's trusted domains. On the private `uploads` bucket, allow browser `PUT` requests with the `Content-Type` header from that same origin. The Express server applies the database migrations at startup.
+The linked Neon branch is described in the local `.neon` configuration. From a linked checkout with the Neon CLI authenticated, run `neon deploy` to apply [neon.ts](neon.ts) and pull its environment variables. Add the app origin to Neon Auth's trusted domains. Express handles authentication through `/api/auth` and private image transfers through `/api/media`. Only the server needs to resolve the Neon hostnames. The Express server applies the database migrations at startup.
 
 ### Development and production branches
 
@@ -76,7 +76,6 @@ Each board supports up to 200 elements and eight image assets. The board save bo
 
 ### Before sharing the site
 
-- If the storage bucket limits which sites can upload, add the Render address to its CORS rules.
 - On the production branch, run `neon neon-auth config email-password update --revoke-sessions-on-password-reset --branch production` so a reset signs out old sessions.
 - Set `GEMINI_API_KEY` and `DEMO_EMAILS`. Check the key's real daily limit in Google AI Studio and keep `ASSISTANT_CALLS_PER_DAY` below it. The limit is shared by every app in the same Google project.
 - Create the demo account on the production site straight after deploying, so nobody else can register its address.
@@ -122,11 +121,11 @@ The media and live suites use external services and run separately. Confirm that
 
 - `npm test` requires local Postgres tools on `PATH`. It starts an isolated database and verifies persistence, account isolation, and stale-write rejection.
 - `npm run build && npm run test:editing` uses Chrome, Express, and a disposable Postgres database. It draws a database diagram, exercises the editing tools, reloads the saved board, and checks dashboard previews and phone viewing. Authentication uses local signed test sessions. The suite also checks rendered Sketch paths, text wrapping, the guide, reduced motion and private sample copies.
-- `npm run build && npm run test:media` uses the same local database and signed test sessions, plus the private Neon `uploads` bucket. The fixture needs port 4173 free and the corresponding `http://localhost:4173` bucket CORS rule. It uploads PNG, JPEG, and WebP images, checks access controls, exercises emoji and all four chart types, opens both exports offline, then deletes its own storage objects.
+- `npm run build && npm run test:media` uses the same local database and signed test sessions, plus the private Neon `uploads` bucket. The fixture needs port 4173 free and blocks storage DNS in Chrome. It uploads PNG, JPEG, and WebP images, checks access controls, exercises emoji and all four chart types, opens both exports offline, then deletes its own storage objects.
 - `npm run build && npm run test:collaboration` uses two isolated Chrome sessions with real Express, Socket.IO, and PostgreSQL. It verifies the public entry, invite roles, concurrent saves, live cursors, shared media and exports, rejoining, and access revocation.
 - `npm run build && npm run test:invite` uses Chrome with simulated Neon Auth responses to verify that invited users return to the shared board after sign-up, sign-in, email verification and password reset.
 - `npm run build && npm run test:landing` plays with the home page board using a mouse and touch, with no database or account.
 - `npm run build && npm run test:assistant` covers previews, undo, teammate conflicts, retries, and WebMCP with a stand-in for Gemini, so it uses no quota.
-- `npm run test:live` requires Chrome and the running Neon-backed app. It creates a synthetic account, board, sticky note, and PNG on the configured branch and verifies sign-up, sign-in, reload, dashboard preview, and private image access. Those records remain on the branch.
+- `npm run test:live` requires Chrome and the running Neon-backed app. It creates a synthetic account, board, sticky note, and PNG on the configured branch and verifies sign-up, sign-in, reload, dashboard preview, private image access and both exports with Neon Auth and Storage DNS blocked in Chrome. Those records remain on the branch.
 
 See the [product brief](PRODUCT.md), [implementation map](docs/build-plan.md), [collaboration rules](docs/phase-4-collaboration.md), [assistant workflow](docs/phase-6-assistant.md) and [dated verification record](docs/live-browser-verification.md).

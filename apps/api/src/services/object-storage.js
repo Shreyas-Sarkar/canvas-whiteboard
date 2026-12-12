@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { mediaUrl } from './media-links.js';
 
 const bucket = 'uploads';
 export const maxImageBytes = 2 * 1024 * 1024;
@@ -40,14 +40,7 @@ export function assetUploadUrl(boardId, slot, size) {
 }
 
 function signUpload(target, size) {
-  return getSignedUrl(client, new PutObjectCommand({
-    ...target,
-    ContentLength: size,
-    ContentType: pngType,
-  }), {
-    expiresIn: 120,
-    signableHeaders: new Set(['content-length', 'content-type']),
-  });
+  return mediaUrl(target.Key, { size });
 }
 
 function isPng(bytes) {
@@ -154,18 +147,19 @@ function deleteAssetObject(target) {
 export function imageUrl({ id, image_slot, image_version, image_sha256 }, download = false) {
   const disposition = download ? 'attachment; filename="board-image.png"' : `inline; filename="board-image-${image_sha256}.png"`;
   const target = image_version ? savedImage(id, image_version) : legacyImage(id, image_slot);
-  return signRead(target, disposition, 600);
+  return mediaUrl(target.Key, { disposition });
 }
 
 export function assetUrl(boardId, id) {
-  return signRead(committedAsset(boardId, id), 'inline; filename="board-image.png"', 600);
+  return mediaUrl(committedAsset(boardId, id).Key, { disposition: 'inline; filename="board-image.png"' });
 }
 
-function signRead(target, disposition, expiresIn) {
-  return getSignedUrl(client, new GetObjectCommand({
-    ...target,
-    ResponseContentType: pngType,
-    ResponseContentDisposition: disposition,
-    ResponseCacheControl: 'no-store',
-  }), { expiresIn });
+export function uploadPending(key, bytes) {
+  return saveImage({ Bucket: bucket, Key: key }, bytes);
+}
+
+export function readImage(key) {
+  return client.send(new GetObjectCommand({ Bucket: bucket, Key: key }), {
+    abortSignal: AbortSignal.timeout(12_000),
+  });
 }

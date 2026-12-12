@@ -1,25 +1,21 @@
 // Opt-in smoke test. Creates one synthetic Neon user and a private test board.
-import { chromium, expect } from '@playwright/test';
+import { launchWithBlockedNeon } from '../support/blocked-neon.js';
+import { expect } from '@playwright/test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { requireDevBranch } from '../support/require-dev-branch.js';
 
 requireDevBranch();
 
 const base = 'http://localhost:4173';
-const authHost = new URL(process.env.NEON_AUTH_BASE_URL || process.env.NEON_AUTH_URL).hostname;
-const browser = await chromium.launch({
-  channel: 'chrome',
-  args: ['--host-resolver-rules=MAP ' + authHost + ' ~NOTFOUND'],
-});
+const endpoints = [process.env.NEON_AUTH_BASE_URL || process.env.NEON_AUTH_URL, process.env.AWS_ENDPOINT_URL_S3];
+const browser = await launchWithBlockedNeon(endpoints);
 try {
-  const probe = await browser.newPage();
-  await assert.rejects(probe.goto('https://' + authHost + '/'), /ERR_NAME_NOT_RESOLVED/);
-  console.log('PASS Chrome cannot resolve the development Neon Auth host');
-  await probe.close();
   const page = await browser.newPage();
   const directRequests = [];
   page.on('request', request => {
-    if (new URL(request.url()).hostname === authHost) directRequests.push(request.method());
+    const url = new URL(request.url());
+    if (['http:', 'https:'].includes(url.protocol) && url.origin !== base) directRequests.push(url.hostname);
   });
   const email = 'canvas-smoke-' + crypto.randomUUID() + '@example.com';
   const password = crypto.randomUUID() + 'Aa1!';
@@ -74,15 +70,32 @@ try {
   const image = page.getByLabel(imageLabel);
   await image.waitFor();
   const signedUrl = await image.getAttribute('href');
-  const unsignedUrl = new URL(signedUrl);
+  const unsignedUrl = new URL(signedUrl, base);
+  assert.equal(unsignedUrl.origin, base);
+  assert.match(unsignedUrl.pathname, /^\/api\/media\//);
+  await image.evaluate(async node => {
+    const bitmap = new Image();
+    bitmap.src = node.getAttribute('href');
+    await bitmap.decode();
+  });
   unsignedUrl.search = '';
   const anonymousResponse = await page.request.get(unsignedUrl.href);
   assert.ok([401, 403, 404].includes(anonymousResponse.status()), 'Unsigned object read must be denied');
-  const signedDownload = await page.request.get(signedUrl);
+  const signedDownload = await page.request.get(new URL(signedUrl, base).href);
   assert.equal(signedDownload.status(), 200);
   assert.deepEqual(await signedDownload.body(), png);
-  console.log('PASS Neon private Object Storage direct upload, reload and byte-for-byte signed read');
+  console.log('PASS Neon private Object Storage proxied upload, reload and byte-for-byte signed read');
 
+  for (const format of ['SVG', 'PNG']) {
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export ' + format, exact: true }).click();
+    const file = await downloading;
+    const bytes = await readFile(await file.path());
+    if (format === 'SVG') assert.ok(bytes.toString().includes(png.toString('base64')));
+    else assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
+  }
+  console.log('PASS both exports with Neon Auth and Storage DNS blocked');
   await page.getByLabel('Dashboard').click();
   await page.locator('.card svg').first().waitFor();
   await page.getByLabel(imageLabel).first().waitFor();

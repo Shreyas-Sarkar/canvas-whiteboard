@@ -4,6 +4,7 @@ import { createRemoteJWKSet } from 'jose';
 import { readdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { mediaRoutes } from './features/media-routes.js';
 import { authProxy } from './features/auth-proxy.js';
 import { boardRoutes } from './features/boards/routes.js';
 import { startImageCleanup } from './features/boards/image-versions.js';
@@ -30,7 +31,7 @@ if (pool) {
 
 const { notifyBoard, notifyAccess, notifyDeleted } = boardSockets(server, { pool, keys, authOrigin });
 app.disable('x-powered-by');
-app.use(securityHeaders({ storageUrl: process.env.AWS_ENDPOINT_URL_S3 }));
+app.use(securityHeaders());
 // Lets AI agents in trial browsers use the board tools. The token is free and tied to the site's address.
 if (process.env.WEBMCP_ORIGIN_TRIAL_TOKEN) {
   app.use((_, res, next) => { res.append('Origin-Trial', process.env.WEBMCP_ORIGIN_TRIAL_TOKEN); next(); });
@@ -38,6 +39,7 @@ if (process.env.WEBMCP_ORIGIN_TRIAL_TOKEN) {
 app.get('/healthz', (_, res) => res.json({ status: 'ok' }));
 app.get('/api/config', (_, res) => res.json({ authUrl: authUrl ? '/api/auth' : null, imageStorage: storageConfigured }));
 if (authUrl) app.use('/api/auth', authProxy(authUrl));
+if (storageConfigured) app.use('/api/media', mediaRoutes());
 app.use('/api/boards', boardRoutes({ pool, keys, authOrigin, notifyBoard, notifyAccess, notifyDeleted }));
 app.use('/api', (_, res) => res.sendStatus(404));
 app.use(express.static(fileURLToPath(staticDir)));

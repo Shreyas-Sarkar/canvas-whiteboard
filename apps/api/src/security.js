@@ -1,16 +1,12 @@
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 
-const origin = url => url ? [new URL(url).origin] : [];
-
-export function securityHeaders({ storageUrl }) {
-  const storage = origin(storageUrl);
+export function securityHeaders() {
   return helmet({
     contentSecurityPolicy: {
       directives: {
-        // Only image transfers need a separate origin.
-        connectSrc: ["'self'", ...storage],
-        imgSrc: ["'self'", 'data:', 'blob:', ...storage],
+        connectSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'blob:'],
         fontSrc: ["'self'", 'data:'],
         styleSrc: ["'self'", "'unsafe-inline'"],
         frameAncestors: ["'none'"],
