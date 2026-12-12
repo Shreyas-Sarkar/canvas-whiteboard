@@ -29,6 +29,7 @@ export const scenes = {
     alex: [
       { at: [680, 320] }, { to: [620, 318], ms: 1000 }, { write: { id: '23', x: 486, y: 290, text: 'me! - Alex', fill: 'none', w: 150, h: 40, type: 'text' }, ms: 900 }, { to: [600, 352], ms: 500 },
     ],
+    assistant: [{ at: [90, 640] }, { to: [352, 412], ms: 1300 }, { show: '30', ms: 1100 }, { to: [300, 600], ms: 900 }],
   },
   compact: {
     width: 390,

@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import Elements from '../boards/elements/Elements';
 import { accent } from '../../shared/accent';
 import Brand, { Mark, wasSignedIn } from '../../shared/Brand';
-import { AssistantReplay } from './AssistantReplay';
+import { AssistantShow } from './AssistantShow';
 import { PlayBoard } from './PlayBoard';
 import './landing.css';
 
@@ -80,7 +80,7 @@ export function LandingPage() {
         </svg>
       </span></h1>
       <div>
-        <p>Sketch the flow, drop in the numbers, and sort it out with your team on one live board.</p>
+        <p>Sketch it yourself, or ask the assistant to draw it. Then sort it out with your team, live.</p>
         <div className="hero-actions">
           <a className="cta" href={start}>Create a board <ArrowRight size={18} aria-hidden="true" /></a>
           <a className="cta-quiet" href="/sample">Explore the sample</a>
@@ -101,7 +101,7 @@ export function LandingPage() {
         <section className="hero">
           <PlayBoard key={String(compact)} compact={compact}>{pitch}</PlayBoard>
         </section>
-        <AssistantReplay />
+        <AssistantShow />
         <section className="features" aria-labelledby="features-title">
           <h2 id="features-title">Everything the conversation needs, on one surface.</h2>
           <div className="cells">

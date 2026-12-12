@@ -11,16 +11,20 @@ const tools = [
   ['select', 'Move things', MousePointer2], ['sticky', 'Sticky note', StickyNote], ['pen', 'Pen', Pencil],
   ['arrow', 'Arrow', MoveUpRight], ['eraser', 'Eraser', Eraser],
 ];
-const people = { maya: { id: 'maya', name: 'Maya', color: '#b0357a' }, alex: { id: 'alex', name: 'Alex', color: '#0b7a66' } };
+const people = { maya: { id: 'maya', name: 'Maya', color: '#b0357a' }, alex: { id: 'alex', name: 'Alex', color: '#0b7a66' }, assistant: { id: 'assistant', name: 'Assistant', color: '#c2361a' } };
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 const boardOf = elements => ({ title: '', background: 'dots', elements });
+const stillness = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function PlayBoard({ compact, children }) {
   const surface = useRef(null);
   const canvas = useRef(null);
   const dragged = useRef(null);
   const scene = scenes[compact ? 'compact' : 'wide'];
-  const [draft, setDraft] = useState(() => boardOf(scene.elements(accent)));
+  const [draft, setDraft] = useState(() => {
+    const later = stillness() ? [] : (scene.assistant ?? []).map(step => step.show).filter(Boolean).map(noteId);
+    return boardOf(scene.elements(accent).filter(element => !later.includes(element.id)));
+  });
   const [tool, setTool] = useState('select');
   const [width, setWidth] = useState(scene.width);
   const [near, setNear] = useState(false);
@@ -68,7 +72,7 @@ export function PlayBoard({ compact, children }) {
   }, [rebaseHistory]);
 
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (stillness()) {
       setCursors({ maya: scene.maya.at(-1).to, alex: scene.alex.at(-1).to });
       return;
     }
@@ -94,9 +98,13 @@ export function PlayBoard({ compact, children }) {
     async function perform(who, steps) {
       let [x, y] = steps[0].at;
       const point = (nextX, nextY) => setCursors(current => ({ ...current, [who]: [nextX, nextY] }));
-      for (const { to, drag, write, ms } of steps.slice(1)) {
+      for (const { to, drag, write, show, ms } of steps.slice(1)) {
         if (stopped) return;
-        if (write) {
+        if (show) {
+          const item = scene.elements(accent).find(element => element.id === noteId(show));
+          if (!latest.current.elements.some(element => element.id === item.id)) teammateEdit(elements => [...elements, item]);
+          await pause(ms);
+        } else if (write) {
           const blank = writtenItem(write);
           await animate(ms, progress => {
             const text = write.text.slice(0, Math.ceil(progress * write.text.length));
@@ -126,6 +134,7 @@ export function PlayBoard({ compact, children }) {
       observer.disconnect();
       void pause(500).then(() => perform('maya', scene.maya));
       void pause(1100).then(() => perform('alex', scene.alex));
+      if (scene.assistant) void pause(1900).then(() => perform('assistant', scene.assistant));
     }, { threshold: 0.35 });
     observer.observe(surface.current);
     return () => { stopped = true; observer.disconnect(); cancelAnimationFrame(frame); };
@@ -230,7 +239,7 @@ export function PlayBoard({ compact, children }) {
         }}><RotateCcw size={17} aria-hidden="true" /></button>
       </div>
     </div>
-    <p className="play-help" id="play-help">Go on, move something. Maya and Alex are scripted, and nothing here is saved.</p>
+    <p className="play-help" id="play-help">Go on, move something. Maya, Alex, and the assistant are scripted here, and nothing is saved.</p>
     </>
   );
 }

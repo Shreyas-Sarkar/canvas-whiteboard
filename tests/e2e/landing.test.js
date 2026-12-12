@@ -67,3 +67,24 @@ test('on a phone, touching a note moves it and touching empty board scrolls the 
   await swipe([60, 720], [0, -300]);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
 });
+
+test('the assistant showcase plays a chosen example, can be paused, and holds still for reduced motion', async t => {
+  const { page } = await openHome(t, { viewport: { width: 1440, height: 900 } });
+  const bar = page.locator('.show-bar');
+  const stage = page.locator('.show-art');
+  await page.getByRole('button', { name: /^Group this feedback/ }).click();
+  await expect(bar).toHaveAttribute('data-phase', 'typing');
+  await expect(bar).toContainText('Arranging items', { timeout: 8000 });
+  await expect(bar).toContainText('Keep it', { timeout: 12_000 });
+  await expect(stage.locator('[data-element-type="sticky"]')).toHaveCount(8);
+  await expect(stage.locator('[data-element-type="text"]')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(bar).toContainText('Arranged 8 items');
+  await page.waitForTimeout(3500);
+  await expect(page.getByRole('button', { name: /^Group this feedback/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.getByRole('button', { name: /^Turn this note/ }).click();
+  await expect(stage.locator('[data-element-type="chart"]')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toHaveCount(0);
+});
