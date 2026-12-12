@@ -1,3 +1,4 @@
+import { sample } from './sample.js';
 import { accent } from '../../shared/accent.js';
 import { arrow, box, bullets, chart, label, note, paper } from '../boards/elements/compose.js';
 
@@ -48,7 +49,7 @@ export const templates = [
 ];
 
 export function templateBoard(id) {
-  const template = templates.find(entry => entry.id === id);
+  const template = id === sample.id ? sample : templates.find(entry => entry.id === id);
   return template && {
     title: template.title, background: 'dots', revision: 0,
     elements: template.elements.map(element => ({ ...element, id: crypto.randomUUID() })),

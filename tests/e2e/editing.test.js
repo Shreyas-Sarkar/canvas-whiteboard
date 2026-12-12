@@ -364,3 +364,57 @@ test('short drags keep complete words, formatting and hanging bullet indents', a
     }
   }
 });
+
+test('the guide plays each lesson and the sample stays available across accounts', async t => {
+  const users = {
+    '127.0.0.1': { id: 'first', name: 'First', email: 'first@example.test' },
+    localhost: { id: 'second', name: 'Second', email: 'second@example.test' },
+  };
+  const { base, request } = await startBoardServer(t, { users });
+  const browser = await chromium.launch({ channel: 'chrome' });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1280, height: 850 }, reducedMotion: 'no-preference' });
+  const button = name => page.getByRole('button', { name, exact: true });
+  await page.goto(base + '/boards');
+  await expect(page.getByText('0 boards')).toBeVisible();
+  await button('Board guide').click();
+  const topics = page.getByRole('navigation', { name: 'Guide topics' }).getByRole('button');
+  await expect(topics).toHaveCount(9);
+  const guide = page.getByRole('region', { name: 'Board guide' });
+  for (const topic of await topics.all()) {
+    await topic.click();
+    await expect(topic).toHaveAttribute('aria-pressed', 'true');
+    await expect(guide.getByRole('heading', { level: 3 })).toBeVisible();
+    await button('Replay').click();
+    assert.ok(await guide.evaluate(node => node.getAnimations({ subtree: true }).length > 0));
+  }
+  await button('Try the sample board').click();
+  await expect(page.getByText('0 boards')).toBeVisible();
+  await button('Make a copy').click();
+  const title = page.getByLabel('Board title');
+  await expect(title).toHaveValue('Saturday book swap');
+  await expect(page.getByLabel('Whiteboard canvas', { exact: true }).getByText('Drop off')).toBeVisible();
+  await title.fill('Private changes');
+  await title.press('Enter');
+  await expect(page.getByText('All changes saved', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(title).toHaveValue('Private changes');
+  await page.goto(base + '/boards#sample');
+  await expect(page.getByRole('heading', { name: 'Saturday book swap' })).toBeVisible();
+  await expect(page.getByText('1 board', { exact: true })).toBeVisible();
+  assert.equal((await (await request()).json()).total, 1);
+
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await phone.goto(base.replace('127.0.0.1', 'localhost') + '/boards#guide');
+  await expect(phone.getByText('0 boards')).toBeVisible();
+  await phone.getByLabel('Guide topic', { exact: true }).selectOption('Shapes & arrows');
+  await expect(phone.getByRole('heading', { name: 'Map a decision' })).toBeVisible();
+  await expect(phone.getByRole('button', { name: 'Replay' })).toBeHidden();
+  await phone.getByRole('button', { name: 'Sample board', exact: true }).click();
+  await expect(phone.getByRole('heading', { name: 'Saturday book swap' })).toBeVisible();
+  await phone.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(phone.getByRole('button', { name: 'Fit board' })).toBeVisible();
+  assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), 390);
+  await phone.keyboard.press('Escape');
+  await expect(phone.getByRole('button', { name: 'Sample board', exact: true })).toBeFocused();
+});

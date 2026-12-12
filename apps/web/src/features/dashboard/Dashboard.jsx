@@ -1,11 +1,12 @@
-import React, { useRef, useState } from 'react';
-import { Plus, Trash2, Users } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { BookOpen, PanelsTopLeft, Plus, Trash2, Users } from 'lucide-react';
 import { boardImageBounds, BoardImageArtwork } from '../boards/BoardImage';
 import Elements from '../boards/elements/Elements';
 import { boardBounds, fromNotes } from '../boards/elements/geometry';
 import Brand, { Mark } from '../../shared/Brand';
 import { templates } from './templates';
 import './dashboard.css';
+import BoardGuide from './BoardGuide';
 
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
@@ -17,10 +18,41 @@ function timeAgo(date) {
   return 'just now';
 }
 
+function currentPanel() {
+  if (location.hash === '#guide') return 'tools';
+  if (location.hash === '#sample') return 'sample';
+  return null;
+}
+
 export default function Dashboard({ library, account, stale, busy, error, onPageChange, onCreate, onDelete, onSignOut }) {
   const boards = library?.boards;
   const dialog = useRef(null);
   const [deleting, setDeleting] = useState(null);
+
+  const [panel, setPanel] = useState(currentPanel);
+  const opener = useRef(null);
+
+  useEffect(() => {
+    const syncPanel = () => setPanel(currentPanel());
+    window.addEventListener('hashchange', syncPanel);
+    return () => window.removeEventListener('hashchange', syncPanel);
+  }, []);
+
+  function showPanel(name) {
+    const hash = name === 'tools' ? '#guide' : name === 'sample' ? '#sample' : '';
+    history.replaceState(history.state, '', location.pathname + location.search + hash);
+    setPanel(name);
+  }
+
+  function togglePanel(name, event) {
+    opener.current = event.currentTarget;
+    showPanel(panel === name ? null : name);
+  }
+
+  function closePanel() {
+    showPanel(null);
+    opener.current?.focus();
+  }
 
   function askToDelete(board) {
     setDeleting(board);
@@ -28,12 +60,26 @@ export default function Dashboard({ library, account, stale, busy, error, onPage
   }
 
   return (
-    <main className="dash">
+    <main className="dash" onKeyDown={event => {
+      if (panel && event.key === 'Escape' && !dialog.current.open) closePanel();
+    }}>
       <header>
-        <Brand /><span className="spacer" /><a href="/sample">Sample board</a>
+        <Brand /><span className="spacer" />
+        <button className="guide-toggle" aria-expanded={panel === 'tools'} aria-controls="board-guide"
+          onClick={event => togglePanel('tools', event)}>
+          <BookOpen size={17} aria-hidden="true" /> Board guide
+        </button>
+        <button className="guide-toggle" aria-expanded={panel === 'sample'} aria-controls="board-guide"
+          onClick={event => togglePanel('sample', event)}>
+          <PanelsTopLeft size={17} aria-hidden="true" /> Sample board
+        </button>
         {account && <span className="account" role="img" title={account.email} aria-label={`Signed in as ${account.email}`}>{(account.name || account.email).slice(0, 1).toUpperCase()}</span>}
         {boards && <button disabled={busy} onClick={onSignOut}>Sign out</button>}
       </header>
+      <div id="board-guide">
+        {panel && <BoardGuide panel={panel} onClose={closePanel} onPanel={showPanel}
+          onCreate={onCreate} disabled={busy || !boards} />}
+      </div>
       <section className="starters" aria-labelledby="starters-title">
         <div className="dash-width">
           <h2 id="starters-title">Start something</h2>
