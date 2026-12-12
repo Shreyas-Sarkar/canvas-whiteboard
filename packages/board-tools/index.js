@@ -7,7 +7,8 @@ import { bulletList, chartCard, flowChart, handText, sticky, textWidth } from '.
 
 export const colors = { yellow: '#ffe58a', green: '#c9f0d8', blue: '#cfe0ff', pink: '#ffd3dc', purple: '#e4dcff', white: '#ffffff' };
 const colorNames = Object.keys(colors);
-const chartColors = ['#16181d', '#ff4a26', '#245ad8', '#0898a4', '#d57911', '#7840d8', '#dd498f', '#276d4c'];
+// Slices need telling apart. Bars and points are one series, so they share the first color.
+const chartColors = ['#ff4a26', '#16181d', '#245ad8', '#0898a4', '#d57911', '#7840d8', '#dd498f', '#276d4c'];
 const gap = 90;
 
 // Messages are written for the model, which gets one chance to correct itself.
@@ -146,7 +147,7 @@ export const boardTools = [
     run(elements, { type, title, rows }) {
       const chart = {
         type, title: clean(title, 80),
-        rows: list(rows, 'rows', maxChartRows).map((row, index) => ({ label: clean(row?.label, 40), value: Number(row?.value), color: chartColors[index % chartColors.length] })),
+        rows: list(rows, 'rows', maxChartRows).map((row, index) => ({ label: clean(row?.label, 40), value: Number(row?.value), color: type === 'pie' || type === 'donut' ? chartColors[index % chartColors.length] : chartColors[0] })),
       };
       if (!validChart(chart)) throw new BoardToolError('The chart needs a supported type, a label and number for every row, and no negative values in a pie or donut.');
       return { added: [chartCard(...openSpot(elements), chart)], summary: `Added a ${type} chart` };

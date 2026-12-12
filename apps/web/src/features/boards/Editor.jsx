@@ -69,7 +69,7 @@ export default function Editor({
   const discardOnReload = useRef(false);
   const revision = useRef(board?.revision);
   const [view, setView] = useState(initialView);
-  const [tool, setTool] = useState(sample ? 'hand' : 'sticky');
+  const [tool, setTool] = useState(sample ? 'hand' : board.elements?.length || board.notes?.length ? 'select' : 'sticky');
   const [{ draft, persisted, conflict }, setCanvasState] = useState(() => {
     const initial = {
       title: board?.title ?? 'First-run onboarding',
